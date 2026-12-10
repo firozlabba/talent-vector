@@ -282,7 +282,12 @@ loginPassword.addEventListener("input", clearLoginMessage);
 
 
 /* LOGIN */
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = (
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+)
+    ? "https://talent-vector.onrender.com"
+    : "https://talent-vector.onrender.com";
 
 loginForm.addEventListener("submit", async function (e) {
     console.log("LOGIN SUBMIT EVENT FIRED");

@@ -1,4 +1,38 @@
+// ==========================================
+// AUTHENTICATION PROTECTION
+// ==========================================
 
+const API_BASE_URL = "https://talent-vector.onrender.com";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/api/auth/me`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            window.location.replace("login.html?next=resume-builder.html");
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            window.location.replace("login.html?next=resume-builder.html");
+            return;
+        }
+
+        document.body.style.visibility = "visible";
+
+    } catch (error) {
+        console.error("Authentication check failed:", error);
+        window.location.replace("login.html?next=resume-builder.html");
+    }
+});
 const resumeFile = document.getElementById("resumeFile");
 const dropArea = document.getElementById("dropArea");
 const fileInfo = document.getElementById("fileInfo");
@@ -11,7 +45,7 @@ const userName = document.getElementById("userName");
 // SERVER SESSION CHECK
 // =====================================================
 
-const TV_API_BASE_URL = "http://127.0.0.1:5000";
+const TV_API_BASE_URL = "https://talent-vector.onrender.com";
 
 (async function verifyTalentVectorSession() {
     try {

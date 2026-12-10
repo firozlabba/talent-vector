@@ -16,7 +16,7 @@
         location.hostname === "127.0.0.1";
 
     const API_BASE_URL = IS_LOCAL
-        ? "http://127.0.0.1:5000"
+        ? "https://talent-vector.onrender.com"
         : "https://talent-vector.onrender.com";
 
     const $ = (selector) => document.querySelector(selector);
