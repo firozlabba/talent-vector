@@ -1,388 +1,492 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>AI Resume Analyzer | Talent Vector</title>
+    <meta name="theme-color" content="#09090f">
+    <meta name="description" content="Talent Vector — AI-powered career intelligence platform.">
+
+    <title>Talent Vector | AI Career Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="dashboard.css">
 </head>
 
 <body>
 
-<header class="topbar">
-
-    <!-- Logo → Home -->
-
-    <a href="index.html" class="brand">
-
-        <div class="brand-icon">V</div>
-
-        <div>
-            <h2>TALENT <span>VECTOR</span></h2>
-            <p>AI-Powered Career Intelligence</p>
-        </div>
-
-    </a>
-
-
-    <div class="user-area">
-
-        <span id="userName">
-            User
-        </span>
-
-        <button onclick="logout()">
-            Logout
-        </button>
-
+    <!-- Background Effects -->
+    <div class="ambient-background" aria-hidden="true">
+        <div class="ambient-glow glow-one"></div>
+        <div class="ambient-glow glow-two"></div>
+        <div class="ambient-grid"></div>
     </div>
 
-</header>
+    <!-- Navigation -->
+    <header class="topbar">
 
+        <a href="index.html" class="brand">
+            <div class="brand-icon">V</div>
 
-<main class="dashboard">
+            <div class="brand-text">
+                <h2>TALENT <span>VECTOR</span></h2>
+                <p>INTELLIGENCE FOR YOUR NEXT MOVE</p>
+            </div>
+        </a>
 
-    <section class="welcome">
-
-        <div>
-
-            <p class="small-title">
-                AI CAREER INTELLIGENCE
-            </p>
-
-            <h1>
-                Discover Your
-                <span>Career Potential</span>
-            </h1>
-
-            <p>
-                Upload your resume and let our AI analyze your
-                skills, experience and career profile.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- Upload -->
-
-    <section class="upload-section">
-
-        <div class="upload-card">
-
-            <div class="upload-icon">
-                📄
+        <div class="user-area">
+            <div class="user-status">
+                <span class="status-dot"></span>
+                <span>AI WORKSPACE</span>
             </div>
 
-            <h2>
-                Upload Your Resume
-            </h2>
-
-            <p>
-                Upload your latest resume and our AI will
-                analyze it automatically.
-            </p>
-
-
-            <div
-                class="upload-box"
-                id="dropArea">
-
-                <div class="cloud">
-                    ☁️
-                </div>
-
-                <h3>
-                    Drag & Drop your resume here
-                </h3>
-
-                <p>
-                    or
-                </p>
-
-                <button
-                    class="browse-btn"
-                    onclick="document.getElementById('resumeFile').click()">
-
-                    Browse File
-
-                </button>
-
-                <input
-                    type="file"
-                    id="resumeFile"
-                    accept=".pdf,.doc,.docx"
-                    hidden
-                >
-
-                <small>
-                    Supported formats: PDF, DOC, DOCX
-                </small>
-
+            <div class="user-profile">
+                <div class="user-avatar">U</div>
+                <span id="userName">User</span>
             </div>
 
-
-            <div
-                id="fileInfo"
-                class="file-info hidden">
-
-                <div class="file-icon">
-                    📄
-                </div>
-
-                <div class="file-details">
-
-                    <strong id="fileName"></strong>
-
-                    <span id="fileSize"></span>
-
-                </div>
-
-                <button
-                    class="remove-btn"
-                    onclick="removeFile()">
-
-                    ×
-
-                </button>
-
-            </div>
-
-
-            <button
-                id="analyzeBtn"
-                class="analyze-btn"
-                onclick="startAnalysis()"
-                disabled>
-
-                🧠 Analyze My Resume
-
+            <button class="logout-btn" onclick="logout()">
+                <span>Logout</span>
+                <span class="logout-icon">↗</span>
             </button>
-
         </div>
 
-
-        <!-- AI Information -->
-
-        <div class="info-card">
-
-            <h2>
-                What our AI analyzes
-            </h2>
+    </header>
 
 
-            <div class="info-item">
+    <main class="dashboard">
 
-                <div>
-                    🎯
+        <!-- Hero Section -->
+        <section class="welcome">
+
+            <div class="welcome-content">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    AI CAREER INTELLIGENCE
                 </div>
 
-                <div>
+                <h1>
+                    Your next career move
+                    <span>starts with clarity.</span>
+                </h1>
 
-                    <h3>
-                        Skills
-                    </h3>
-
-                    <p>
-                        Detect technical and soft skills
-                        from your resume.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="info-item">
-
-                <div>
-                    💼
-                </div>
-
-                <div>
-
-                    <h3>
-                        Experience
-                    </h3>
-
-                    <p>
-                        Understand your experience,
-                        roles and achievements.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="info-item">
-
-                <div>
-                    📊
-                </div>
-
-                <div>
-
-                    <h3>
-                        Career Profile
-                    </h3>
-
-                    <p>
-                        Build an AI-powered profile
-                        from your resume.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="info-item">
-
-                <div>
-                    🚀
-                </div>
-
-                <div>
-
-                    <h3>
-                        Job Potential
-                    </h3>
-
-                    <p>
-                        Find career opportunities
-                        that match your profile.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- AI Career Analysis -->
-
-    <section class="future-section">
-
-        <h2>
-            Your AI Career Analysis
-        </h2>
-
-        <p>
-            Upload your resume to unlock these features.
-        </p>
-
-
-        <div class="future-grid">
-
-
-            <!-- Job Matching -->
-
-            <div class="future-card">
-
-                <div>
-                    🎯
-                </div>
-
-                <h3>
-                    Job Matching
-                </h3>
-
-                <p id="jobMatchingResult">
-                    Upload your resume to get job recommendations.
+                <p class="welcome-description">
+                    Turn your resume into actionable career intelligence.
+                    Discover your strengths, identify skill gaps and explore
+                    opportunities powered by AI.
                 </p>
 
-                <span id="jobMatchingStatus">
-                    Waiting for analysis
-                </span>
-
-            </div>
-
-
-            <!-- Skill Gap -->
-
-            <div class="future-card">
-
-                <div>
-                    ⚡
+                <div class="hero-meta">
+                    <span><span class="meta-dot"></span> AI-POWERED ANALYSIS</span>
+                    <span>YOUR CAREER. YOUR DIRECTION.</span>
                 </div>
 
-                <h3>
-                    Skill Gap
-                </h3>
-
-                <p id="skillGapResult">
-                    Your missing skills will appear here.
-                </p>
-
-                <span id="skillGapStatus">
-                    Waiting for analysis
-                </span>
-
             </div>
 
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-orbit orbit-one"></div>
+                <div class="hero-orbit orbit-two"></div>
 
-            <!-- Learning Roadmap -->
-
-            <div class="future-card">
-
-                <div>
-                    🗺️
+                <div class="hero-core">
+                    <div class="core-symbol">V</div>
+                    <span>INTELLIGENCE</span>
                 </div>
 
-                <h3>
-                    Learning Roadmap
-                </h3>
-
-                <p id="learningRoadmapResult">
-                    Your personalized learning roadmap
-                    will appear here.
-                </p>
-
-                <span id="learningRoadmapStatus">
-                    Waiting for analysis
-                </span>
-
+                <div class="orbit-label orbit-label-one">ANALYZE</div>
+                <div class="orbit-label orbit-label-two">DISCOVER</div>
             </div>
 
+        </section>
 
-            <!-- Career Profile -->
 
-            <div class="future-card">
+        <!-- Workflow -->
+        <section class="workflow-section">
 
+            <div class="section-heading">
                 <div>
-                    👤
+                    <span class="section-kicker">YOUR JOURNEY</span>
+                    <h2>Career intelligence workflow</h2>
                 </div>
 
-                <h3>
-                    Career Profile
-                </h3>
+                <span class="workflow-caption">THREE STEPS TO CLARITY</span>
+            </div>
 
-                <p id="careerProfileResult">
-                    Upload your resume to generate
-                    your career profile.
-                </p>
+            <div class="workflow-grid">
 
-                <span id="careerProfileStatus">
-                    Waiting for analysis
-                </span>
+                <div class="workflow-step active">
+                    <span class="step-number">01</span>
+                    <div>
+                        <h3>Upload Resume</h3>
+                        <p>Share your professional profile</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector"></div>
+
+                <div class="workflow-step">
+                    <span class="step-number">02</span>
+                    <div>
+                        <h3>AI Analysis</h3>
+                        <p>Understand your career potential</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector"></div>
+
+                <div class="workflow-step">
+                    <span class="step-number">03</span>
+                    <div>
+                        <h3>Take Action</h3>
+                        <p>Build your next career move</p>
+                    </div>
+                </div>
 
             </div>
 
-        </div>
-
-    </section>
-
-</main>
+        </section>
 
 
-<script src="dashboard.js"></script>
+        <!-- Resume Upload -->
+        <section class="upload-section" id="career-tools">
+
+            <div class="upload-card">
+
+                <div class="card-topline">
+                    <span class="section-kicker">STEP 01 / INPUT</span>
+                    <span class="card-indicator">
+                        <span class="status-dot"></span>
+                        READY
+                    </span>
+                </div>
+
+                <div class="upload-heading">
+
+                    <div class="upload-icon">
+                        <span>↥</span>
+                    </div>
+
+                    <div>
+                        <h2>Upload your resume</h2>
+                        <p>
+                            Let's understand your experience and discover
+                            where your skills can take you.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="upload-box" id="dropArea">
+
+                    <div class="upload-graphic">
+                        <div class="upload-file-icon">↥</div>
+                        <div class="upload-ring"></div>
+                    </div>
+
+                    <h3>Drop your resume here</h3>
+
+                    <p>Drag and drop your file or browse your device</p>
+
+                    <button
+                        type="button"
+                        class="browse-btn"
+                        onclick="document.getElementById('resumeFile').click()">
+
+                        Browse Files <span>↗</span>
+
+                    </button>
+
+                    <input
+                        type="file"
+                        id="resumeFile"
+                        accept=".pdf,.doc,.docx"
+                        hidden
+                    >
+
+                    <div class="upload-formats">
+                        <span>PDF</span>
+                        <span>DOC</span>
+                        <span>DOCX</span>
+                        <span>MAXIMUM FILE SIZE: CHECK YOUR UPLOAD LIMIT</span>
+                    </div>
+
+                </div>
+
+
+                <!-- Selected File -->
+                <div id="fileInfo" class="file-info hidden">
+
+                    <div class="file-icon">PDF</div>
+
+                    <div class="file-details">
+                        <strong id="fileName"></strong>
+                        <span id="fileSize"></span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="remove-btn"
+                        onclick="removeFile()"
+                        aria-label="Remove selected resume">
+
+                        ×
+
+                    </button>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="analyzeBtn"
+                    class="analyze-btn"
+                    onclick="startAnalysis()"
+                    disabled>
+
+                    <span class="analyze-icon">✦</span>
+                    <span>Analyze My Resume</span>
+                    <span class="analyze-arrow">→</span>
+
+                </button>
+
+                <p class="upload-security">
+                    <span>◈</span>
+                    Your resume is processed for career analysis.
+                </p>
+
+            </div>
+
+
+            <!-- AI Capabilities -->
+            <aside class="info-card">
+
+                <div class="info-card-heading">
+                    <span class="section-kicker">THE INTELLIGENCE ENGINE</span>
+                    <h2>More than a resume scan.</h2>
+                    <p>
+                        Discover insights that help you make
+                        smarter career decisions.
+                    </p>
+                </div>
+
+
+                <div class="info-list">
+
+                    <div class="info-item">
+                        <div class="info-icon">01</div>
+
+                        <div>
+                            <h3>Skills Intelligence</h3>
+                            <p>Identify technical and soft skills from your resume.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="info-item">
+                        <div class="info-icon">02</div>
+
+                        <div>
+                            <h3>Experience Analysis</h3>
+                            <p>Understand your experience, roles and achievements.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="info-item">
+                        <div class="info-icon">03</div>
+
+                        <div>
+                            <h3>Career Positioning</h3>
+                            <p>Build an AI-powered professional profile.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="info-item">
+                        <div class="info-icon">04</div>
+
+                        <div>
+                            <h3>Opportunity Discovery</h3>
+                            <p>Explore roles that match your current skill set.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="info-card-footer">
+                    <span class="footer-star">✦</span>
+                    <span>TURN YOUR POTENTIAL INTO PROGRESS</span>
+                </div>
+
+            </aside>
+
+        </section>
+
+
+        <!-- AI Career Analysis -->
+        <section class="future-section" id="career-analysis">
+
+            <div class="analysis-heading">
+
+                <div>
+                    <span class="section-kicker">STEP 02 / INTELLIGENCE</span>
+                    <h2>Your career intelligence.</h2>
+                    <p>
+                        A personalized view of your professional potential,
+                        powered by your resume.
+                    </p>
+                </div>
+
+                <div class="analysis-status">
+                    <span class="status-dot"></span>
+                    AWAITING ANALYSIS
+                </div>
+
+            </div>
+
+
+            <div class="future-grid">
+
+                <!-- Job Matching -->
+                <article class="future-card">
+
+                    <div class="future-card-top">
+                        <div class="future-icon">◎</div>
+                        <span class="card-index">01</span>
+                    </div>
+
+                    <div class="future-card-content">
+                        <span class="section-kicker">OPPORTUNITIES</span>
+                        <h3>Job Matching</h3>
+
+                        <p id="jobMatchingResult">
+                            Upload your resume to discover job recommendations
+                            that match your skills.
+                        </p>
+                    </div>
+
+                    <div class="future-card-footer">
+                        <span id="jobMatchingStatus">
+                            Waiting for analysis
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+
+                </article>
+
+
+                <!-- Skill Gap -->
+                <article class="future-card">
+
+                    <div class="future-card-top">
+                        <div class="future-icon">⌁</div>
+                        <span class="card-index">02</span>
+                    </div>
+
+                    <div class="future-card-content">
+                        <span class="section-kicker">DEVELOPMENT</span>
+                        <h3>Skill Gap</h3>
+
+                        <p id="skillGapResult">
+                            Discover the skills you need to develop
+                            for your desired career.
+                        </p>
+                    </div>
+
+                    <div class="future-card-footer">
+                        <span id="skillGapStatus">
+                            Waiting for analysis
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+
+                </article>
+
+
+                <!-- Learning Roadmap -->
+                <article class="future-card">
+
+                    <div class="future-card-top">
+                        <div class="future-icon">⌘</div>
+                        <span class="card-index">03</span>
+                    </div>
+
+                    <div class="future-card-content">
+                        <span class="section-kicker">GROWTH PATH</span>
+                        <h3>Learning Roadmap</h3>
+
+                        <p id="learningRoadmapResult">
+                            Your personalized learning roadmap
+                            will appear here.
+                        </p>
+                    </div>
+
+                    <div class="future-card-footer">
+                        <span id="learningRoadmapStatus">
+                            Waiting for analysis
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+
+                </article>
+
+
+                <!-- Career Profile -->
+                <article class="future-card">
+
+                    <div class="future-card-top">
+                        <div class="future-icon">◇</div>
+                        <span class="card-index">04</span>
+                    </div>
+
+                    <div class="future-card-content">
+                        <span class="section-kicker">YOUR IDENTITY</span>
+                        <h3>Career Profile</h3>
+
+                        <p id="careerProfileResult">
+                            Your AI-generated professional profile
+                            will appear here.
+                        </p>
+                    </div>
+
+                    <div class="future-card-footer">
+                        <span id="careerProfileStatus">
+                            Waiting for analysis
+                        </span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+
+            <a href="index.html" class="footer-brand">
+                TALENT <span>VECTOR</span>
+            </a>
+
+            <p>Intelligence for your next move.</p>
+
+            <span>© 2026 TALENT VECTOR</span>
+
+        </footer>
+
+    </main>
+
+
+    <script src="dashboard.js"></script>
 
 </body>
 </html>

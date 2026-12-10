@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B1220">
+
+    <title>Admin Console | Talent Vector</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-shell">
+
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="brand">
+            <div class="brand-icon">V</div>
+            <div class="brand-copy">
+                <h2>TALENT <span>VECTOR</span></h2>
+                <p>ADMIN CONSOLE</p>
+            </div>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-section="overview">
+                <span class="nav-icon">◫</span>
+                <span>Overview</span>
+            </button>
+            <button class="nav-item" data-section="users">
+                <span class="nav-icon">♙</span>
+                <span>User Management</span>
+            </button>
+            <button class="nav-item" data-section="analytics">
+                <span class="nav-icon">▥</span>
+                <span>Resume Analytics</span>
+            </button>
+            <button class="nav-item" data-section="activities">
+                <span class="nav-icon">◷</span>
+                <span>Activity Logs</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-label sidebar-label-bottom">CONFIGURATION</div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" data-section="settings">
+                <span class="nav-icon">⚙</span>
+                <span>Website Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile">
+                <div class="avatar" id="adminAvatar">A</div>
+                <div class="profile-info">
+                    <strong id="adminName">Administrator</strong>
+                    <span>Super Admin</span>
+                </div>
+                <span class="online-dot"></span>
+            </div>
+
+            <button class="sidebar-logout" id="logoutBtn">
+                <span>↗</span> Sign out
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+                <div>
+                    <div class="breadcrumb">Talent Vector <span>/</span> <strong id="breadcrumbTitle">Overview</strong></div>
+                    <p class="topbar-subtitle">Your platform at a glance.</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="live-indicator">
+                    <span></span> System live
+                </div>
+                <div class="topbar-avatar" id="topbarAvatar">A</div>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <!-- OVERVIEW -->
+            <section class="admin-section active" id="section-overview">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">CONTROL CENTER</p>
+                        <h1>Good to see you, <span id="welcomeName">Admin</span>.</h1>
+                        <p>Here's what's happening across Talent Vector today.</p>
+                    </div>
+                    <button class="outline-btn" id="refreshDashboard">↻ <span>Refresh data</span></button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card stat-blue">
+                        <div class="stat-top">
+                            <span>Total Users</span>
+                            <span class="stat-icon">♙</span>
+                        </div>
+                        <div class="stat-value" id="totalUsers">—</div>
+                        <div class="stat-bottom"><span class="stat-dot"></span> Registered accounts</div>
+                    </article>
+
+                    <article class="stat-card stat-green">
+                        <div class="stat-top">
+                            <span>Active Users</span>
+                            <span class="stat-icon">✓</span>
+                        </div>
+                        <div class="stat-value" id="activeUsers">—</div>
+                        <div class="stat-bottom"><span class="stat-dot"></span> Currently active accounts</div>
+                    </article>
+
+                    <article class="stat-card stat-purple">
+                        <div class="stat-top">
+                            <span>Resumes Uploaded</span>
+                            <span class="stat-icon">▤</span>
+                        </div>
+                        <div class="stat-value" id="totalResumes">—</div>
+                        <div class="stat-bottom"><span class="stat-dot"></span> Total resume uploads</div>
+                    </article>
+
+                    <article class="stat-card stat-orange">
+                        <div class="stat-top">
+                            <span>AI Analyses</span>
+                            <span class="stat-icon">✧</span>
+                        </div>
+                        <div class="stat-value" id="totalAnalyses">—</div>
+                        <div class="stat-bottom"><span class="stat-dot"></span> Completed and recorded</div>
+                    </article>
+                </div>
+
+                <div class="overview-grid">
+                    <article class="panel activity-overview">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Platform Activity</h2>
+                                <p>Latest activity recorded on your platform</p>
+                            </div>
+                            <button class="text-btn" data-go="activities">View all ↗</button>
+                        </div>
+                        <div id="overviewActivities" class="activity-list">
+                            <div class="loading-state">Loading recent activity...</div>
+                        </div>
+                    </article>
+
+                    <article class="panel platform-health">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Platform Overview</h2>
+                                <p>Account and usage summary</p>
+                            </div>
+                            <span class="health-icon">✦</span>
+                        </div>
+
+                        <div class="health-row">
+                            <div><span>Active accounts</span><strong id="healthActive">—</strong></div>
+                            <div class="health-track"><span id="activeBar"></span></div>
+                        </div>
+                        <div class="health-row">
+                            <div><span>Blocked accounts</span><strong id="healthBlocked">—</strong></div>
+                            <div class="health-track blocked-track"><span id="blockedBar"></span></div>
+                        </div>
+                        <div class="health-row">
+                            <div><span>Resume analyses</span><strong id="healthAnalyses">—</strong></div>
+                            <div class="health-track analysis-track"><span id="analysisBar"></span></div>
+                        </div>
+
+                        <div class="health-footer">
+                            <span class="health-pulse"></span>
+                            <span>Connected to platform database</span>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="quick-grid">
+                    <button class="quick-card" data-go="users">
+                        <span class="quick-icon">♙</span>
+                        <span><strong>Manage users</strong><small>Search and manage accounts</small></span>
+                        <span class="quick-arrow">↗</span>
+                    </button>
+                    <button class="quick-card" data-go="analytics">
+                        <span class="quick-icon">▥</span>
+                        <span><strong>Resume analytics</strong><small>Explore upload performance</small></span>
+                        <span class="quick-arrow">↗</span>
+                    </button>
+                    <button class="quick-card" data-go="activities">
+                        <span class="quick-icon">◷</span>
+                        <span><strong>Activity history</strong><small>Review platform events</small></span>
+                        <span class="quick-arrow">↗</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- USERS -->
+            <section class="admin-section" id="section-users">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">ACCOUNT MANAGEMENT</p>
+                        <h1>User <span>Management</span></h1>
+                        <p>Search, review and manage platform accounts.</p>
+                    </div>
+                    <button class="outline-btn" id="refreshUsers">↻ Refresh</button>
+                </div>
+
+                <div class="user-summary-grid">
+                    <div class="mini-stat"><span>Total users</span><strong id="usersTotal">—</strong></div>
+                    <div class="mini-stat"><span>Active</span><strong id="usersActive">—</strong></div>
+                    <div class="mini-stat"><span>Blocked</span><strong id="usersBlocked">—</strong></div>
+                </div>
+
+                <article class="panel table-panel">
+                    <div class="table-toolbar">
+                        <div>
+                            <h2>All accounts</h2>
+                            <p>Platform members and account status</p>
+                        </div>
+                        <div class="table-actions">
+                            <div class="search-box">
+                                <span>⌕</span>
+                                <input type="search" id="userSearch" placeholder="Search name or email...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>USER</th>
+                                    <th>ROLE</th>
+                                    <th>STATUS</th>
+                                    <th>JOINED</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="5" class="loading-state">Loading users...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <span id="usersPaginationInfo">Loading...</span>
+                        <div>
+                            <button class="page-btn" id="usersPrev">←</button>
+                            <span id="usersPageNumber">1</span>
+                            <button class="page-btn" id="usersNext">→</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ANALYTICS -->
+            <section class="admin-section" id="section-analytics">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">AI PERFORMANCE</p>
+                        <h1>Resume <span>Analytics</span></h1>
+                        <p>Understand resume uploads and AI processing activity.</p>
+                    </div>
+                    <button class="outline-btn" id="refreshAnalytics">↻ Refresh</button>
+                </div>
+
+                <div class="stats-grid analytics-stats">
+                    <article class="stat-card stat-blue">
+                        <div class="stat-top"><span>Total uploads</span><span class="stat-icon">▤</span></div>
+                        <div class="stat-value" id="analyticsResumes">—</div>
+                        <div class="stat-bottom">Recorded resume uploads</div>
+                    </article>
+                    <article class="stat-card stat-purple">
+                        <div class="stat-top"><span>Total analyses</span><span class="stat-icon">✧</span></div>
+                        <div class="stat-value" id="analyticsAnalyses">—</div>
+                        <div class="stat-bottom">AI analysis records</div>
+                    </article>
+                    <article class="stat-card stat-green">
+                        <div class="stat-top"><span>Completed</span><span class="stat-icon">✓</span></div>
+                        <div class="stat-value" id="analyticsCompleted">—</div>
+                        <div class="stat-bottom">Successful analyses</div>
+                    </article>
+                    <article class="stat-card stat-orange">
+                        <div class="stat-top"><span>Failed</span><span class="stat-icon">!</span></div>
+                        <div class="stat-value" id="analyticsFailed">—</div>
+                        <div class="stat-bottom">Unsuccessful analyses</div>
+                    </article>
+                </div>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div><h2>Recent resume uploads</h2><p>Latest files processed by Talent Vector</p></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>RESUME</th><th>USER</th><th>FILE TYPE</th><th>UPLOADED</th></tr></thead>
+                            <tbody id="resumeTableBody"><tr><td colspan="4" class="loading-state">Loading analytics...</td></tr></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ACTIVITIES -->
+            <section class="admin-section" id="section-activities">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">AUDIT TRAIL</p>
+                        <h1>Activity <span>Logs</span></h1>
+                        <p>Track important events across your platform.</p>
+                    </div>
+                    <button class="outline-btn" id="refreshActivities">↻ Refresh</button>
+                </div>
+
+                <article class="panel">
+                    <div class="table-toolbar">
+                        <div><h2>Recent events</h2><p>Authentication and platform activity</p></div>
+                        <select id="activityFilter" class="filter-select">
+                            <option value="">All events</option>
+                            <option value="login">Login</option>
+                            <option value="logout">Logout</option>
+                            <option value="register">Registration</option>
+                            <option value="resume_uploaded">Resume uploaded</option>
+                            <option value="user_blocked">User blocked</option>
+                            <option value="user_unblocked">User unblocked</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>EVENT</th><th>DESCRIPTION</th><th>USER</th><th>DATE</th></tr></thead>
+                            <tbody id="activityTableBody"><tr><td colspan="4" class="loading-state">Loading activity logs...</td></tr></tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <span id="activityPaginationInfo">Loading...</span>
+                        <div>
+                            <button class="page-btn" id="activityPrev">←</button>
+                            <span id="activityPageNumber">1</span>
+                            <button class="page-btn" id="activityNext">→</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- SETTINGS -->
+            <section class="admin-section" id="section-settings">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">PLATFORM CONFIGURATION</p>
+                        <h1>Website <span>Settings</span></h1>
+                        <p>Manage the configuration stored for your platform.</p>
+                    </div>
+                    <button class="outline-btn" id="refreshSettings">↻ Refresh</button>
+                </div>
+
+                <article class="panel settings-panel">
+                    <div class="panel-heading">
+                        <div><h2>Platform settings</h2><p>Stored website configuration</p></div>
+                        <span class="settings-symbol">⚙</span>
+                    </div>
+                    <div id="settingsList" class="settings-list">
+                        <div class="loading-state">Loading settings...</div>
+                    </div>
+                </article>
+
+                <div class="settings-note">
+                    <span>ⓘ</span>
+                    <p>Settings are loaded from the backend. Changes will only be saved when you explicitly submit them.</p>
+                </div>
+            </section>
+
+            <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+            <footer class="admin-footer">
+                <span>© 2026 Talent Vector</span>
+                <span>AI-Powered Career Intelligence <i></i> Admin Console</span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="blockModal">
+    <div class="modal-card">
+        <button class="modal-close" id="closeBlockModal">×</button>
+        <p class="eyebrow">ACCOUNT CONTROL</p>
+        <h2>Block this user?</h2>
+        <p class="modal-description">The user will lose access to their account until unblocked.</p>
+        <label for="blockReason">Reason for blocking</label>
+        <textarea id="blockReason" rows="3" maxlength="1000" placeholder="Enter a clear reason..."></textarea>
+        <div class="modal-actions">
+            <button class="outline-btn" id="cancelBlock">Cancel</button>
+            <button class="danger-btn" id="confirmBlock">Confirm block</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+        <button class="modal-close" id="closeConfirmModal">×</button>
+        <p class="eyebrow">ACCOUNT CONTROL</p>
+        <h2>Unblock this user?</h2>
+        <p class="modal-description">This account will regain access to Talent Vector.</p>
+        <div class="modal-actions">
+            <button class="outline-btn" id="cancelUnblock">Cancel</button>
+            <button class="primary-btn" id="confirmUnblock">Unblock user</button>
+        </div>
+    </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>

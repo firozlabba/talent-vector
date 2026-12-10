@@ -1,6 +1,9 @@
+﻿from functools import wraps
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
 from sqlalchemy import text
+from sqlalchemy.engine import make_url
+import ssl
 from database import db, init_database
 
 from PyPDF2 import PdfReader
@@ -14,6 +17,8 @@ import os
 import re
 import json
 import secrets
+import uuid
+from werkzeug.utils import secure_filename
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -66,23 +71,44 @@ CORS(
 )
 
 # =========================================================
+# =========================================================
 # POSTGRESQL DATABASE FOUNDATION
 # =========================================================
 
-# Render may provide postgres://; SQLAlchemy uses the explicit
-# PostgreSQL + psycopg driver URL. Keep credentials in Render env vars.
 database_url = os.getenv("DATABASE_URL", "").strip()
 DATABASE_CONFIGURED = bool(database_url)
-if database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
-elif database_url.startswith("postgresql://"):
-    database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
 
-# A local SQLite fallback keeps the existing app runnable on a developer
-# machine before DATABASE_URL is configured. Render uses PostgreSQL.
-app.config["SQLALCHEMY_DATABASE_URI"] = database_url or "sqlite:///talent_vector_dev.db"
+if DATABASE_CONFIGURED:
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql://", 1
+        )
+
+    if database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+pg8000://", 1
+        )
+
+    parsed_url = make_url(database_url)
+    query_params = dict(parsed_url.query)
+    query_params.pop("sslmode", None)
+    database_url = parsed_url.set(query=query_params)
+
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True,
+        "connect_args": {
+            "ssl_context": ssl.create_default_context()
+        }
+    }
+else:
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True
+    }
+
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    database_url or "sqlite:///talent_vector_dev.db"
+)
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 
 db.init_app(app)
 
@@ -556,7 +582,7 @@ def detect_experience(text):
 
     pattern = (
         r"([A-Za-z]+\s+\d{4})"
-        r"\s*[-–/]\s*"
+        r"\s*[-â€“/]\s*"
         r"(current|present|[A-Za-z]+\s+\d{4})"
     )
 
@@ -3016,8 +3042,514 @@ def analyze_resume(text):
     }
 
 
+# =========================================================
+# ADMIN ACCESS PROTECTION
+# =========================================================
+
+def admin_required(view_function):
+    @wraps(view_function)
+    def wrapped_view(*args, **kwargs):
+
+        user_id = session.get("user_id")
+
+        if not user_id:
+            return jsonify({
+                "success": False,
+                "message": "Authentication required."
+            }), 401
+
+        user = db.session.get(User, user_id)
+
+        if not user or user.status != "active":
+            session.clear()
+            return jsonify({
+                "success": False,
+                "message": "Account unavailable. Please log in again."
+            }), 401
+
+        if user.role != "admin":
+            return jsonify({
+                "success": False,
+                "message": "Admin access required."
+            }), 403
+
+        return view_function(*args, **kwargs)
+
+    return wrapped_view
+
 
 # =========================================================
+# ADMIN DASHBOARD API
+# =========================================================
+
+@app.route("/api/admin/dashboard", methods=["GET"])
+@admin_required
+def admin_dashboard():
+
+    try:
+        return jsonify({
+            "success": True,
+            "dashboard": {
+                "total_users": User.query.count(),
+                "active_users": User.query.filter_by(status="active").count(),
+                "blocked_users": User.query.filter_by(status="blocked").count(),
+                "total_resumes": Resume.query.count(),
+                "total_analyses": ResumeAnalysis.query.count(),
+                "total_job_matches": JobMatch.query.count(),
+                "total_activities": ActivityLog.query.count()
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin dashboard request failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not load dashboard statistics."
+        }), 500
+
+
+# =========================================================
+# ADMIN USER MANAGEMENT APIs
+# =========================================================
+
+@app.route("/api/admin/users", methods=["GET"])
+@admin_required
+def admin_get_users():
+
+    try:
+        search = request.args.get("search", "").strip()
+        page = request.args.get("page", 1, type=int)
+        per_page = request.args.get("per_page", 10, type=int)
+
+        page = max(page or 1, 1)
+        per_page = min(max(per_page or 10, 1), 100)
+
+        query = User.query
+
+        if search:
+            term = f"%{search}%"
+            query = query.filter(
+                db.or_(
+                    User.name.ilike(term),
+                    User.email.ilike(term)
+                )
+            )
+
+        pagination = query.order_by(
+            User.created_at.desc()
+        ).paginate(
+            page=page,
+            per_page=per_page,
+            error_out=False
+        )
+
+        users = []
+
+        for user in pagination.items:
+            users.append({
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "role": user.role,
+                "status": user.status,
+                "block_reason": user.block_reason,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+                "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None
+            })
+
+        return jsonify({
+            "success": True,
+            "users": users,
+            "pagination": {
+                "page": pagination.page,
+                "per_page": pagination.per_page,
+                "total": pagination.total,
+                "pages": pagination.pages
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin user listing failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not load users."
+        }), 500
+
+
+# =========================================================
+# BLOCK USER
+# =========================================================
+
+@app.route("/api/admin/users/<int:user_id>/block", methods=["POST"])
+@admin_required
+def admin_block_user(user_id):
+
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason", "")).strip()
+
+    if not reason or len(reason) > 1000:
+        return jsonify({
+            "success": False,
+            "message": "Please provide a valid block reason (maximum 1000 characters)."
+        }), 400
+
+    try:
+        user = db.session.get(User, user_id)
+
+        if not user:
+            return jsonify({
+                "success": False,
+                "message": "User not found."
+            }), 404
+
+        if user.role == "admin":
+            return jsonify({
+                "success": False,
+                "message": "Admin accounts cannot be blocked through this API."
+            }), 403
+
+        if user.status == "blocked":
+            return jsonify({
+                "success": False,
+                "message": "This user is already blocked."
+            }), 409
+
+        user.status = "blocked"
+        user.block_reason = reason
+        user.blocked_at = datetime.now(timezone.utc)
+
+        db.session.add(ActivityLog(
+            user_id=user.id,
+            event_type="user_blocked",
+            description=f"User account blocked. Reason: {reason}",
+            ip_address=(request.headers.get("X-Forwarded-For", request.remote_addr) or "")[:45],
+            user_agent=(request.headers.get("User-Agent") or "")[:1000]
+        ))
+
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "User blocked successfully."
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin block user failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not block user."
+        }), 500
+
+
+# =========================================================
+# UNBLOCK USER
+# =========================================================
+
+@app.route("/api/admin/users/<int:user_id>/unblock", methods=["POST"])
+@admin_required
+def admin_unblock_user(user_id):
+
+    try:
+        user = db.session.get(User, user_id)
+
+        if not user:
+            return jsonify({
+                "success": False,
+                "message": "User not found."
+            }), 404
+
+        if user.role == "admin":
+            return jsonify({
+                "success": False,
+                "message": "Admin accounts cannot be modified through this API."
+            }), 403
+
+        if user.status != "blocked":
+            return jsonify({
+                "success": False,
+                "message": "This user is not blocked."
+            }), 409
+
+        user.status = "active"
+        user.block_reason = None
+        user.blocked_at = None
+
+        db.session.add(ActivityLog(
+            user_id=user.id,
+            event_type="user_unblocked",
+            description="User account unblocked.",
+            ip_address=(request.headers.get("X-Forwarded-For", request.remote_addr) or "")[:45],
+            user_agent=(request.headers.get("User-Agent") or "")[:1000]
+        ))
+
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "User unblocked successfully."
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin unblock user failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not unblock user."
+        }), 500
+
+
+
+# =========================================================
+# ADMIN RESUME ANALYTICS API
+# =========================================================
+
+@app.route("/api/admin/resume-analytics", methods=["GET"])
+@admin_required
+def admin_resume_analytics():
+
+    try:
+        total_resumes = Resume.query.count()
+        total_analyses = ResumeAnalysis.query.count()
+
+        completed_analyses = ResumeAnalysis.query.filter_by(
+            status="completed"
+        ).count()
+
+        failed_analyses = ResumeAnalysis.query.filter_by(
+            status="failed"
+        ).count()
+
+        recent_resumes = (
+            db.session.query(Resume, User)
+            .join(User, Resume.user_id == User.id)
+            .order_by(Resume.uploaded_at.desc())
+            .limit(10)
+            .all()
+        )
+
+        recent_uploads = []
+
+        for resume, user in recent_resumes:
+            recent_uploads.append({
+                "resume_id": resume.id,
+                "filename": resume.original_filename,
+                "file_type": resume.file_type,
+                "file_size": resume.file_size,
+                "uploaded_at": (
+                    resume.uploaded_at.isoformat()
+                    if resume.uploaded_at else None
+                ),
+                "user": {
+                    "id": user.id,
+                    "name": user.name,
+                    "email": user.email
+                }
+            })
+
+        return jsonify({
+            "success": True,
+            "analytics": {
+                "total_resumes": total_resumes,
+                "total_analyses": total_analyses,
+                "completed_analyses": completed_analyses,
+                "failed_analyses": failed_analyses,
+                "recent_uploads": recent_uploads
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Resume analytics failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not load resume analytics."
+        }), 500
+
+
+# =========================================================
+# ADMIN ACTIVITY LOGS API
+# =========================================================
+
+@app.route("/api/admin/activity-logs", methods=["GET"])
+@admin_required
+def admin_activity_logs():
+
+    try:
+        page = request.args.get("page", 1, type=int)
+        per_page = request.args.get("per_page", 20, type=int)
+        event_type = request.args.get("event_type", "").strip()
+        search = request.args.get("search", "").strip()
+
+        page = max(page or 1, 1)
+        per_page = min(max(per_page or 20, 1), 100)
+
+        query = (
+            db.session.query(ActivityLog, User)
+            .outerjoin(User, ActivityLog.user_id == User.id)
+        )
+
+        if event_type:
+            query = query.filter(
+                ActivityLog.event_type == event_type
+            )
+
+        if search:
+            term = f"%{search}%"
+            query = query.filter(
+                db.or_(
+                    ActivityLog.description.ilike(term),
+                    ActivityLog.event_type.ilike(term),
+                    User.name.ilike(term),
+                    User.email.ilike(term)
+                )
+            )
+
+        pagination = query.order_by(
+            ActivityLog.created_at.desc()
+        ).paginate(
+            page=page,
+            per_page=per_page,
+            error_out=False
+        )
+
+        activities = []
+
+        for log, user in pagination.items:
+            activities.append({
+                "id": log.id,
+                "event_type": log.event_type,
+                "description": log.description,
+                "ip_address": log.ip_address,
+                "created_at": (
+                    log.created_at.isoformat()
+                    if log.created_at else None
+                ),
+                "user": {
+                    "id": user.id,
+                    "name": user.name,
+                    "email": user.email
+                } if user else None
+            })
+
+        return jsonify({
+            "success": True,
+            "activities": activities,
+            "pagination": {
+                "page": pagination.page,
+                "per_page": pagination.per_page,
+                "total": pagination.total,
+                "pages": pagination.pages
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin activity logs failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Could not load activity logs."
+        }), 500
+
+
+# =========================================================
+
+# =========================================================
+# ADMIN WEBSITE SETTINGS API
+# =========================================================
+
+@app.route("/api/admin/settings", methods=["GET"])
+@admin_required
+def admin_get_settings():
+    try:
+        settings = WebsiteSetting.query.order_by(
+            WebsiteSetting.setting_key.asc()
+        ).all()
+
+        result = [{
+            "id": setting.id,
+            "key": setting.setting_key,
+            "value": setting.setting_value,
+            "updated_at": setting.updated_at.isoformat() if setting.updated_at else None
+        } for setting in settings]
+
+        return jsonify({"success": True, "settings": result}), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin settings retrieval failed")
+        return jsonify({
+            "success": False,
+            "message": "Could not load website settings."
+        }), 500
+
+
+@app.route("/api/admin/settings", methods=["PUT"])
+@admin_required
+def admin_update_setting():
+    data = request.get_json(silent=True) or {}
+
+    key = data.get("key")
+
+    if not isinstance(key, str) or not key.strip() or len(key.strip()) > 120:
+        return jsonify({
+            "success": False,
+            "message": "A valid setting key is required."
+        }), 400
+
+    if "value" not in data:
+        return jsonify({
+            "success": False,
+            "message": "Setting value is required."
+        }), 400
+
+    key = key.strip()
+    value = data["value"]
+
+    try:
+        setting = WebsiteSetting.query.filter_by(setting_key=key).first()
+
+        if setting:
+            setting.setting_value = value
+            setting.updated_at = datetime.now(timezone.utc)
+            message = "Website setting updated successfully."
+        else:
+            setting = WebsiteSetting(
+                setting_key=key,
+                setting_value=value
+            )
+            db.session.add(setting)
+            message = "Website setting created successfully."
+
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "message": message,
+            "setting": {
+                "id": setting.id,
+                "key": setting.setting_key,
+                "value": setting.setting_value,
+                "updated_at": setting.updated_at.isoformat() if setting.updated_at else None
+            }
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Admin settings update failed")
+        return jsonify({
+            "success": False,
+            "message": "Could not save website setting."
+        }), 500
+
 # SECURE AUTHENTICATION API
 # =========================================================
 
@@ -3054,7 +3586,7 @@ def auth_register():
     if not email or len(email) > 255 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         return _auth_response("Please enter a valid email address.")
     if not isinstance(password, str) or len(password) < 8 or len(password) > 128:
-        return _auth_response("Password must contain 8–128 characters.")
+        return _auth_response("Password must contain 8â€“128 characters.")
 
     try:
         existing = User.query.filter_by(email=email).first()
@@ -3215,127 +3747,155 @@ def database_health():
 
 
 # =========================================================
+
+# =========================================================
 # RESUME UPLOAD API
 # =========================================================
 
-@app.route(
-    "/api/upload-resume",
-    methods=["POST"]
-)
+@app.route("/api/upload-resume", methods=["POST"])
 def upload_resume():
 
     if "resume" not in request.files:
-
         return jsonify({
-
-            "success":
-                False,
-
-            "message":
-                "No resume file received."
+            "success": False,
+            "message": "No resume file received."
         }), 400
 
-    file = request.files[
-        "resume"
-    ]
+    file = request.files["resume"]
 
     if file.filename == "":
-
         return jsonify({
-
-            "success":
-                False,
-
-            "message":
-                "No file selected."
+            "success": False,
+            "message": "No file selected."
         }), 400
 
-    if not allowed_file(
-        file.filename
-    ):
-
+    if not allowed_file(file.filename):
         return jsonify({
-
-            "success":
-                False,
-
-            "message":
-                "Only PDF, DOC and DOCX files are allowed."
+            "success": False,
+            "message": "Only PDF, DOC and DOCX files are allowed."
         }), 400
 
-    filename = file.filename
+    original_filename = file.filename
+    safe_filename = secure_filename(original_filename)
 
-    file_path = os.path.join(
-        app.config[
-            "UPLOAD_FOLDER"
-        ],
-        filename
-    )
+    if not safe_filename:
+        return jsonify({
+            "success": False,
+            "message": "Invalid filename."
+        }), 400
 
-    file.save(
-        file_path
-    )
+    stored_filename = f"{uuid.uuid4().hex}_{safe_filename}"
+
+    upload_folder = app.config["UPLOAD_FOLDER"]
+    os.makedirs(upload_folder, exist_ok=True)
+
+    file_path = os.path.join(upload_folder, stored_filename)
 
     try:
+        file.save(file_path)
 
-        resume_text = extract_resume_text(
-            file_path
-        )
+        resume_text = extract_resume_text(file_path)
 
-        print(
-            "Extracted resume text length:",
-            len(resume_text)
-        )
+        print("Extracted resume text length:", len(resume_text))
 
-        if not resume_text.strip():
+        if not resume_text or not resume_text.strip():
+
+            if os.path.exists(file_path):
+                os.remove(file_path)
 
             return jsonify({
-
-                "success":
-                    False,
-
-                "message":
-                    "Could not extract text from the resume. Please upload a text-based PDF, DOC or DOCX file."
+                "success": False,
+                "message": "Could not extract text from the resume. Please upload a text-based PDF, DOC or DOCX file."
             }), 400
 
-        analysis = analyze_resume(
-            resume_text
-        )
+        # Existing AI analysis
+        analysis = analyze_resume(resume_text)
+
+        # Save database records for logged-in users
+        user_id = session.get("user_id")
+        database_saved = False
+
+        if user_id:
+
+            user = db.session.get(User, user_id)
+
+            if not user or user.status != "active":
+                session.clear()
+
+                if os.path.exists(file_path):
+                    os.remove(file_path)
+
+                return jsonify({
+                    "success": False,
+                    "message": "Your account is unavailable. Please log in again."
+                }), 401
+
+            resume = Resume(
+                user_id=user.id,
+                original_filename=original_filename[:255],
+                stored_filename=stored_filename,
+                storage_path=file_path,
+                file_type=os.path.splitext(safe_filename)[1].lower().replace(".", ""),
+                file_size=os.path.getsize(file_path)
+            )
+
+            db.session.add(resume)
+            db.session.flush()
+
+            resume_analysis = ResumeAnalysis(
+                user_id=user.id,
+                resume_id=resume.id,
+                result_json=analysis,
+                status="completed"
+            )
+
+            db.session.add(resume_analysis)
+
+            # Log successful resume upload
+            db.session.add(ActivityLog(
+                user_id=user.id,
+                event_type="resume_uploaded",
+                description="Resume uploaded and analyzed successfully.",
+                ip_address=request.remote_addr,
+                user_agent=request.headers.get("User-Agent"),
+                metadata_json={
+                    "resume_id": resume.id,
+                    "filename": original_filename[:255],
+                    "file_type": resume.file_type
+                }
+            ))
+
+            db.session.commit()
+
+            database_saved = True
 
         return jsonify({
-
-            "success":
-                True,
-
-            "message":
-                "Resume uploaded and analyzed successfully.",
-
-            "filename":
-                filename,
-
-            "analysis":
-                analysis
-        })
+            "success": True,
+            "message": "Resume uploaded and analyzed successfully.",
+            "filename": original_filename,
+            "analysis": analysis,
+            "database_saved": database_saved
+        }), 200
 
     except Exception as error:
 
-        print(
-            "Resume analysis error:",
+        db.session.rollback()
+
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                app.logger.exception("Could not remove failed resume upload.")
+
+        app.logger.exception(
+            "Resume upload or analysis failed: %s",
             repr(error)
         )
 
         return jsonify({
-
-            "success":
-                False,
-
-            "message":
-                "Could not analyze the resume.",
-
-            "error":
-                str(error)
+            "success": False,
+            "message": "Could not analyze or save the resume."
         }), 500
-
 
 # =========================================================
 # START SERVER
@@ -3348,3 +3908,4 @@ if __name__ == "__main__":
         port=5000,
         debug=True
     )
+

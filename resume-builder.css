@@ -1,27 +1,70 @@
+
+/* =========================================================
+   TALENT VECTOR — PREMIUM RESUME BUILDER
+   Complete visual redesign
+   Existing HTML and JavaScript functionality preserved
+========================================================= */
+
+:root {
+    --bg: #080d19;
+    --bg-soft: #0d1526;
+    --surface: #111c30;
+    --surface-light: #16233b;
+    --surface-input: #0a1324;
+
+    --primary: #648cff;
+    --primary-light: #91aaff;
+    --secondary: #a477ff;
+
+    --text: #f4f6ff;
+    --text-soft: #b2bfd8;
+    --muted: #8290aa;
+
+    --border: rgba(151, 174, 225, 0.15);
+    --border-hover: rgba(117, 151, 255, 0.5);
+
+    --glow: rgba(91, 126, 255, 0.2);
+    --radius: 18px;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    font-family: "Inter", sans-serif;
-    background: #f7f7fb;
-    color: #292b50;
+html {
+    scroll-behavior: smooth;
+}
 
-    /* Smooth page rendering */
+body {
+    min-height: 100vh;
     overflow-x: hidden;
+
+    font-family: "Inter", sans-serif;
+    color: var(--text);
+
+    background:
+        radial-gradient(ellipse at 8% 5%, rgba(61, 102, 225, .19), transparent 34%),
+        radial-gradient(ellipse at 92% 45%, rgba(130, 75, 225, .13), transparent 35%),
+        radial-gradient(ellipse at 50% 100%, rgba(43, 83, 165, .10), transparent 40%),
+        var(--bg);
+}
+
+::selection {
+    background: var(--primary);
+    color: white;
 }
 
 
-/* =====================================================
-   PAGE ENTRANCE
-===================================================== */
+/* =========================================================
+   ANIMATIONS
+========================================================= */
 
-@keyframes pageFadeIn {
+@keyframes pageFade {
     from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(15px);
     }
 
     to {
@@ -33,7 +76,7 @@ body {
 @keyframes fadeUp {
     from {
         opacity: 0;
-        transform: translateY(18px);
+        transform: translateY(22px);
     }
 
     to {
@@ -42,49 +85,76 @@ body {
     }
 }
 
-@keyframes softFloat {
-    0% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-3px);
-    }
-
-    100% {
-        transform: translateY(0);
-    }
-}
-
 @keyframes glowPulse {
-    0% {
-        box-shadow:
-            0 8px 20px rgba(112, 54, 255, 0.18);
+    0%, 100% {
+        box-shadow: 0 0 15px rgba(93, 131, 255, .18);
     }
 
     50% {
-        box-shadow:
-            0 10px 26px rgba(112, 54, 255, 0.30);
+        box-shadow: 0 0 28px rgba(93, 131, 255, .42);
+    }
+}
+
+@keyframes floatIcon {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes gradientFlow {
+    0% {
+        background-position: 0% 50%;
     }
 
     100% {
-        box-shadow:
-            0 8px 20px rgba(112, 54, 255, 0.18);
+        background-position: 200% 50%;
+    }
+}
+
+@keyframes lightSweep {
+    from {
+        left: -120%;
+    }
+
+    to {
+        left: 140%;
+    }
+}
+
+@keyframes borderGlow {
+    0%, 100% {
+        border-color: rgba(100, 140, 255, .16);
+    }
+
+    50% {
+        border-color: rgba(100, 140, 255, .42);
+    }
+}
+
+@keyframes resumeAppear {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 
 
-/* =====================================================
+/* =========================================================
    NAVBAR
-===================================================== */
+========================================================= */
 
 .builder-navbar {
     height: 76px;
     padding: 0 6%;
-
-    background: rgba(255, 255, 255, 0.94);
-
-    border-bottom: 1px solid #eeeeee;
 
     display: flex;
     align-items: center;
@@ -94,9 +164,13 @@ body {
     top: 0;
     z-index: 100;
 
-    backdrop-filter: blur(12px);
+    background: rgba(8, 13, 25, .88);
+    border-bottom: 1px solid var(--border);
 
-    animation: pageFadeIn 0.7s ease both;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    animation: pageFade .7s ease both;
 }
 
 .builder-logo {
@@ -104,391 +178,389 @@ body {
     align-items: center;
     gap: 12px;
 
-    color: #292b50;
+    color: var(--text);
     text-decoration: none;
 
-    transition:
-        transform 0.35s ease,
-        opacity 0.35s ease;
+    transition: transform .3s ease;
 }
 
 .builder-logo:hover {
     transform: translateY(-2px);
-    opacity: 0.94;
 }
 
 .logo-icon {
-    width: 42px;
-    height: 42px;
+    width: 43px;
+    height: 43px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 12px;
+    border-radius: 13px;
 
-    background: linear-gradient(
-        135deg,
-        #7036ff,
-        #a337ef
-    );
+    background: linear-gradient(135deg, #397cff, #965cff);
 
     color: white;
     font-size: 20px;
     font-weight: 800;
 
-    box-shadow:
-        0 8px 20px rgba(112, 54, 255, 0.2);
+    animation: glowPulse 3s ease-in-out infinite;
 
-    animation:
-        glowPulse 3s ease-in-out infinite;
-
-    transition:
-        transform 0.4s cubic-bezier(.22, 1, .36, 1);
+    transition: transform .35s ease;
 }
 
 .builder-logo:hover .logo-icon {
-    transform: rotate(-4deg) scale(1.06);
+    transform: rotate(-7deg) scale(1.08);
 }
 
 .builder-logo h2 {
     font-size: 17px;
-    line-height: 1;
+    letter-spacing: .5px;
 }
 
 .builder-logo h2 span {
-    color: #7036ff;
+    color: var(--primary-light);
 }
 
 .builder-logo p {
     margin-top: 4px;
-
-    font-size: 8px;
-    color: #888;
+    color: var(--muted);
+    font-size: 9px;
 }
 
 .back-home {
-    text-decoration: none;
-    color: #7036ff;
-
-    font-size: 13px;
-    font-weight: 600;
-
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 9px;
 
-    padding: 10px 16px;
+    padding: 11px 17px;
 
-    border: 1px solid #e3dcff;
+    border: 1px solid rgba(112, 147, 255, .24);
     border-radius: 10px;
 
-    background: #ffffff;
+    background: rgba(70, 105, 190, .10);
 
-    transition:
-        transform 0.35s cubic-bezier(.22, 1, .36, 1),
-        background 0.3s ease,
-        box-shadow 0.3s ease,
-        border-color 0.3s ease;
+    color: var(--primary-light);
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: all .3s ease;
 }
 
 .back-home:hover {
-    background: #f5f1ff;
-
-    border-color: #d7caff;
-
+    color: white;
+    background: rgba(79, 117, 225, .22);
+    border-color: var(--primary);
     transform: translateY(-3px);
 
-    box-shadow:
-        0 8px 20px rgba(112, 54, 255, 0.10);
+    box-shadow: 0 8px 24px rgba(69, 105, 225, .18);
 }
 
-.back-home:active {
-    transform: translateY(-1px) scale(0.98);
+.back-home i {
+    transition: transform .3s ease;
+}
+
+.back-home:hover i {
+    transform: translateX(-4px);
 }
 
 
-/* =====================================================
-   MAIN
-===================================================== */
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
 
 .builder-container {
     width: min(1450px, 94%);
-
     margin: auto;
+    padding: 52px 0 80px;
 
-    padding: 45px 0 70px;
-
-    animation: fadeUp 0.8s ease 0.1s both;
+    animation: fadeUp .8s ease .1s both;
 }
 
 
-/* =====================================================
-   HEADING
-===================================================== */
+/* =========================================================
+   PAGE HEADING
+========================================================= */
 
 .builder-heading {
     text-align: center;
+    margin-bottom: 42px;
 
-    margin-bottom: 35px;
-
-    animation: fadeUp 0.8s ease 0.15s both;
+    animation: fadeUp .8s ease .15s both;
 }
 
 .section-pill {
     display: inline-block;
 
-    padding: 7px 13px;
+    padding: 8px 15px;
 
-    background: #eee7ff;
-    color: #7036ff;
-
+    border: 1px solid rgba(115, 151, 255, .25);
     border-radius: 30px;
+
+    background: rgba(77, 112, 225, .12);
+
+    color: var(--primary-light);
 
     font-size: 10px;
     font-weight: 800;
+    letter-spacing: 1.5px;
 
-    letter-spacing: 1px;
-
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+    transition: all .3s ease;
 }
 
 .section-pill:hover {
-    transform: translateY(-2px) scale(1.03);
-
-    box-shadow:
-        0 8px 18px rgba(112, 54, 255, 0.10);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 22px rgba(80, 118, 240, .2);
 }
 
 .builder-heading h1 {
-    margin-top: 14px;
+    margin-top: 19px;
 
-    font-size: clamp(28px, 4vw, 45px);
-    line-height: 1.15;
+    color: var(--text);
 
-    color: #292b50;
-
-    letter-spacing: -1px;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.2;
+    letter-spacing: -1.6px;
 }
 
 .builder-heading h1 span {
-    color: #7036ff;
+    background: linear-gradient(100deg, #6c9cff, #ae83ff, #6c9cff);
+    background-size: 200% auto;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    animation: gradientFlow 5s linear infinite;
 }
 
 .builder-heading p {
     max-width: 650px;
+    margin: 14px auto 0;
 
-    margin: 13px auto 0;
-
-    color: #777;
-
-    font-size: 14px;
-
-    line-height: 1.6;
+    color: var(--text-soft);
+    font-size: 13px;
+    line-height: 1.8;
 }
 
 
-/* =====================================================
-   LAYOUT
-===================================================== */
+/* =========================================================
+   MAIN GRID
+========================================================= */
 
 .builder-layout {
     display: grid;
 
     grid-template-columns:
         minmax(0, 1fr)
-        minmax(430px, 0.85fr);
+        minmax(400px, .85fr);
 
-    gap: 28px;
-
+    gap: 27px;
     align-items: start;
 }
 
 
-/* =====================================================
+/* =========================================================
    FORM CARD
-===================================================== */
+========================================================= */
 
 .resume-form-card {
-    background: #ffffff;
+    position: relative;
+    overflow: hidden;
 
-    border: 1px solid #eeeeee;
+    padding: 30px;
 
-    border-radius: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 
-    padding: 28px;
+    background:
+        linear-gradient(145deg, rgba(20, 31, 53, .97), rgba(12, 20, 36, .97));
 
     box-shadow:
-        0 12px 40px rgba(40, 35, 80, 0.06);
+        0 22px 65px rgba(0, 0, 0, .25),
+        inset 0 1px 0 rgba(255, 255, 255, .025);
 
-    animation:
-        fadeUp 0.8s ease 0.25s both;
+    animation: fadeUp .8s ease .2s both;
 
     transition:
-        box-shadow 0.4s ease,
-        transform 0.4s ease;
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.resume-form-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 8%;
+
+    width: 84%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(117, 157, 255, .65),
+        transparent
+    );
 }
 
 .resume-form-card:hover {
+    border-color: rgba(110, 146, 255, .28);
+
     box-shadow:
-        0 18px 50px rgba(40, 35, 80, 0.09);
+        0 28px 75px rgba(0, 0, 0, .34),
+        0 0 35px rgba(76, 112, 220, .06);
 }
 
 
-/* =====================================================
-   FORM SECTION
-===================================================== */
+/* =========================================================
+   FORM SECTIONS
+========================================================= */
 
 .form-section {
-    padding-bottom: 28px;
+    position: relative;
 
-    margin-bottom: 28px;
+    padding-bottom: 29px;
+    margin-bottom: 29px;
 
-    border-bottom: 1px solid #eeeeee;
+    border-bottom: 1px solid var(--border);
 
-    animation:
-        fadeUp 0.7s ease both;
+    animation: fadeUp .65s ease both;
 }
 
 .form-section:nth-child(1) {
-    animation-delay: 0.15s;
+    animation-delay: .10s;
 }
 
 .form-section:nth-child(2) {
-    animation-delay: 0.22s;
+    animation-delay: .17s;
 }
 
 .form-section:nth-child(3) {
-    animation-delay: 0.29s;
+    animation-delay: .24s;
 }
 
 .form-section:nth-child(4) {
-    animation-delay: 0.36s;
+    animation-delay: .31s;
 }
 
 .form-section:nth-child(5) {
-    animation-delay: 0.43s;
+    animation-delay: .38s;
+}
+
+.form-section:nth-child(6) {
+    animation-delay: .45s;
+}
+
+.form-section:nth-child(7) {
+    animation-delay: .52s;
 }
 
 .form-section:last-of-type {
+    margin-bottom: 25px;
+    padding-bottom: 0;
     border-bottom: none;
-
-    margin-bottom: 0;
 }
 
 
-/* =====================================================
-   FORM SECTION TITLE
-===================================================== */
+/* =========================================================
+   SECTION HEADINGS
+========================================================= */
 
 .form-section-title {
     display: flex;
-
     align-items: center;
+    gap: 13px;
 
-    gap: 12px;
-
-    margin-bottom: 20px;
+    margin-bottom: 21px;
 }
 
 .form-section-title h2 {
+    color: #f2f5ff;
     font-size: 15px;
-
-    color: #292b50;
+    font-weight: 700;
 }
 
 .form-section-title p {
-    margin-top: 3px;
-
+    margin-top: 5px;
+    color: var(--muted);
     font-size: 10px;
-
-    color: #999;
 }
 
 
-/* =====================================================
-   FORM ICONS
-===================================================== */
+/* =========================================================
+   SECTION ICONS
+========================================================= */
 
 .form-icon {
-    width: 40px;
-    height: 40px;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
-    border-radius: 11px;
+    border-radius: 13px;
 
     font-size: 15px;
 
     transition:
-        transform 0.4s cubic-bezier(.22, 1, .36, 1),
-        box-shadow 0.35s ease;
+        transform .4s cubic-bezier(.22, 1, .36, 1),
+        box-shadow .35s ease;
 }
 
 .form-section-title:hover .form-icon {
-    transform:
-        translateY(-3px)
-        scale(1.06)
-        rotate(-3deg);
-
-    box-shadow:
-        0 8px 18px rgba(112, 54, 255, 0.10);
+    transform: translateY(-4px) rotate(-6deg) scale(1.07);
+    box-shadow: 0 9px 22px rgba(92, 128, 230, .16);
 }
 
 .form-icon.purple {
-    background: #eee7ff;
-    color: #7036ff;
+    background: rgba(145, 100, 255, .15);
+    color: #b99cff;
 }
 
 .form-icon.blue {
-    background: #e7f2ff;
-    color: #2879d8;
+    background: rgba(67, 139, 255, .15);
+    color: #86baff;
 }
 
 .form-icon.green {
-    background: #e7f7ed;
-    color: #25834a;
+    background: rgba(47, 190, 128, .13);
+    color: #69e1b0;
 }
 
 .form-icon.orange {
-    background: #fff2d6;
-    color: #b87900;
+    background: rgba(255, 166, 65, .13);
+    color: #ffc17d;
 }
 
 .form-icon.pink {
-    background: #ffe8f1;
-    color: #d64c82;
+    background: rgba(236, 91, 163, .13);
+    color: #ff98c5;
 }
 
 
-/* =====================================================
+/* =========================================================
    FORM GRID
-===================================================== */
+========================================================= */
 
 .form-grid {
     display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
-    gap: 17px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
 }
 
 .form-group {
-    display: flex;
+    min-width: 0;
 
+    display: flex;
     flex-direction: column;
 
-    transition:
-        transform 0.3s ease;
-}
-
-.form-group:hover {
-    transform: translateY(-1px);
+    transition: transform .25s ease;
 }
 
 .form-group.full {
@@ -496,460 +568,382 @@ body {
 }
 
 .form-group label {
-    margin-bottom: 7px;
+    margin-bottom: 8px;
+
+    color: #c6d1e7;
 
     font-size: 11px;
-
     font-weight: 700;
 
-    color: #4d4f70;
-
-    transition:
-        color 0.25s ease;
+    transition: color .25s ease;
 }
 
 .form-group:focus-within label {
-    color: #7036ff;
+    color: var(--primary-light);
 }
 
 
-/* =====================================================
-   INPUTS
-===================================================== */
+/* =========================================================
+   INPUTS AND TEXTAREAS
+========================================================= */
 
 .form-group input,
 .form-group textarea {
     width: 100%;
 
-    border: 1px solid #e2e2ea;
+    padding: 12px 14px;
 
-    border-radius: 9px;
-
-    padding: 11px 12px;
-
-    font-family: inherit;
-
-    font-size: 12px;
-
-    color: #292b50;
-
-    background: #ffffff;
+    border: 1px solid rgba(143, 166, 216, .19);
+    border-radius: 10px;
 
     outline: none;
 
+    background: var(--surface-input);
+    color: #f3f6ff;
+
+    font-family: inherit;
+    font-size: 12px;
+
     transition:
-        border-color 0.3s ease,
-        box-shadow 0.3s ease,
-        transform 0.25s ease,
-        background 0.3s ease;
+        border-color .3s ease,
+        background .3s ease,
+        box-shadow .3s ease,
+        transform .3s ease;
 }
 
 .form-group input {
-    height: 42px;
+    height: 44px;
 }
 
 .form-group textarea {
+    min-height: 110px;
     resize: vertical;
-
-    min-height: 100px;
-}
-
-.form-group input:hover,
-.form-group textarea:hover {
-    border-color: #d3c9f7;
-
-    background: #fdfcff;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-    border-color: #8b67ff;
-
-    background: #ffffff;
-
-    box-shadow:
-        0 0 0 3px rgba(112, 54, 255, 0.08),
-        0 7px 18px rgba(112, 54, 255, 0.06);
-
-    transform: translateY(-1px);
+    line-height: 1.7;
 }
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: #b0b0bb;
+    color: #6f7d98;
+    transition: opacity .25s ease;
+}
 
-    transition:
-        opacity 0.25s ease;
+.form-group input:hover,
+.form-group textarea:hover {
+    border-color: rgba(119, 151, 255, .42);
+    background: #0d1930;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--primary);
+
+    background: #0d1930;
+
+    box-shadow:
+        0 0 0 3px rgba(91, 129, 255, .12),
+        0 8px 22px rgba(0, 0, 0, .12);
+
+    transform: translateY(-2px);
 }
 
 .form-group input:focus::placeholder,
 .form-group textarea:focus::placeholder {
-    opacity: 0.55;
+    opacity: .45;
 }
 
 .form-group small {
-    margin-top: 6px;
-
-    font-size: 9px;
-
-    color: #999;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 10px;
 }
 
 
-/* =====================================================
-   GENERATE BUTTON
-===================================================== */
+/* =========================================================
+   GENERATE RESUME BUTTON
+========================================================= */
 
 .generate-btn {
+    position: relative;
+    overflow: hidden;
+
     width: 100%;
+    padding: 15px;
 
-    border: none;
-
+    border: 1px solid rgba(165, 183, 255, .2);
     border-radius: 11px;
 
-    padding: 14px;
+    background: linear-gradient(105deg, #397cff, #7658ed, #9b55e9);
+    background-size: 200% auto;
 
-    background:
-        linear-gradient(
-            135deg,
-            #7036ff,
-            #a337ef
-        );
-
-    color: #ffffff;
+    color: white;
 
     font-family: inherit;
-
     font-size: 13px;
-
-    font-weight: 700;
+    font-weight: 800;
 
     cursor: pointer;
 
-    box-shadow:
-        0 10px 25px rgba(112, 54, 255, 0.22);
-
-    position: relative;
-
-    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(67, 105, 235, .25);
 
     transition:
-        transform 0.35s cubic-bezier(.22, 1, .36, 1),
-        box-shadow 0.35s ease,
-        filter 0.3s ease;
+        transform .35s ease,
+        box-shadow .35s ease,
+        background-position .5s ease;
 }
 
-
-/* Light sweep */
+.generate-btn i {
+    margin-right: 8px;
+    transition: transform .35s ease;
+}
 
 .generate-btn::before {
     content: "";
 
     position: absolute;
-
     top: 0;
     left: -120%;
 
-    width: 80%;
+    width: 70%;
     height: 100%;
 
-    background:
-        linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.20),
-            transparent
-        );
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, .23),
+        transparent
+    );
 
     transform: skewX(-20deg);
-
-    transition:
-        left 0.7s ease;
 }
 
 .generate-btn:hover::before {
-    left: 140%;
+    animation: lightSweep .75s ease;
 }
 
 .generate-btn:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
+
+    background-position: 100% center;
 
     box-shadow:
-        0 15px 32px rgba(112, 54, 255, 0.30);
+        0 16px 38px rgba(67, 105, 235, .38),
+        0 0 25px rgba(114, 106, 255, .14);
+}
 
-    filter: brightness(1.03);
+.generate-btn:hover i {
+    transform: rotate(15deg) scale(1.15);
 }
 
 .generate-btn:active {
-    transform:
-        translateY(-1px)
-        scale(0.99);
+    transform: translateY(-1px) scale(.99);
 }
 
 
-/* =====================================================
-   PREVIEW SECTION
-===================================================== */
+/* =========================================================
+   PREVIEW OUTER PANEL
+========================================================= */
 
 .preview-section {
     position: sticky;
+    top: 96px;
 
-    top: 100px;
+    overflow: hidden;
 
-    animation:
-        fadeUp 0.8s ease 0.35s both;
+    padding: 20px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background:
+        linear-gradient(145deg, rgba(19, 30, 51, .97), rgba(11, 19, 35, .97));
+
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .23);
+
+    animation: fadeUp .8s ease .3s both;
+
+    transition: border-color .35s ease;
+}
+
+.preview-section:hover {
+    border-color: rgba(110, 146, 255, .28);
 }
 
 
-/* =====================================================
+/* =========================================================
    PREVIEW HEADER
-===================================================== */
+========================================================= */
 
 .preview-header {
-    background: #ffffff;
+    padding: 3px 2px 17px;
 
-    border: 1px solid #eeeeee;
-
-    border-bottom: none;
-
-    border-radius: 16px 16px 0 0;
-
-    padding: 18px 20px;
-
-    transition:
-        box-shadow 0.35s ease;
-}
-
-.preview-header:hover {
-    box-shadow:
-        0 8px 25px rgba(40, 35, 80, 0.06);
+    background: transparent;
+    border: none;
 }
 
 .preview-header h2 {
-    font-size: 15px;
+    color: #f3f6ff;
+    font-size: 16px;
+    font-weight: 800;
 }
 
 .preview-header h2 i {
-    color: #7036ff;
-
-    margin-right: 5px;
-
-    transition:
-        transform 0.35s ease;
-}
-
-.preview-header:hover h2 i {
-    transform:
-        scale(1.08)
-        rotate(-4deg);
+    margin-right: 7px;
+    color: var(--primary-light);
 }
 
 .preview-header p {
-    margin-top: 4px;
-
-    color: #999;
-
+    margin-top: 6px;
+    color: var(--muted);
     font-size: 10px;
+    line-height: 1.6;
 }
 
 
-/* =====================================================
-   RESUME PREVIEW
-===================================================== */
+/* =========================================================
+   RESUME PREVIEW — WHITE PAPER
+========================================================= */
 
 .resume-preview {
     min-height: 850px;
 
-    background: #ffffff;
-
-    border: 1px solid #eeeeee;
-
-    padding: 40px;
-
-    box-shadow:
-        0 12px 40px rgba(40, 35, 80, 0.08);
+    padding: 35px;
 
     overflow: hidden;
 
-    transition:
-        box-shadow 0.4s ease,
-        transform 0.4s ease;
+    border: 1px solid #e2e7f0;
+    border-radius: 5px;
+
+    background: #ffffff;
+
+    color: #252525;
+
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, .23);
+
+    transition: box-shadow .35s ease;
 }
 
 .resume-preview:hover {
     box-shadow:
-        0 20px 55px rgba(40, 35, 80, 0.11);
+        0 18px 45px rgba(0, 0, 0, .3);
 }
 
 
-/* =====================================================
+/* =========================================================
    EMPTY PREVIEW
-===================================================== */
+========================================================= */
 
 .preview-empty {
-    min-height: 760px;
+    min-height: 770px;
 
     display: flex;
-
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    flex-direction: column;
-
     text-align: center;
 
-    color: #aaa;
+    color: #68748a;
 
-    animation:
-        fadeUp 0.7s ease both;
+    animation: fadeUp .7s ease both;
 }
 
 .preview-empty i {
+    margin-bottom: 20px;
+
+    color: #829cff;
     font-size: 48px;
 
-    color: #d8d0f7;
-
-    margin-bottom: 18px;
-
-    animation:
-        softFloat 3s ease-in-out infinite;
+    animation: floatIcon 3s ease-in-out infinite;
 }
 
 .preview-empty h3 {
-    font-size: 18px;
-
-    color: #777;
+    color: #27334c;
+    font-size: 17px;
+    font-weight: 800;
 }
 
 .preview-empty p {
-    max-width: 280px;
+    max-width: 270px;
 
-    margin-top: 8px;
+    margin-top: 10px;
 
+    color: #7b879a;
     font-size: 11px;
+    line-height: 1.7;
+}
 
-    line-height: 1.5;
+.preview-empty strong {
+    color: #5478dc;
 }
 
 
-/* =====================================================
+/* =========================================================
    GENERATED RESUME
-===================================================== */
+   White background is intentional for PDF export.
+========================================================= */
 
 .resume-paper {
+    padding: 0;
+
+    background: #ffffff;
     color: #252525;
 
     font-family: Arial, sans-serif;
-
     line-height: 1.5;
 
-    animation:
-        resumeAppear 0.65s cubic-bezier(.22, 1, .36, 1) both;
-}
-
-@keyframes resumeAppear {
-    from {
-        opacity: 0;
-        transform:
-            translateY(12px)
-            scale(0.985);
-    }
-
-    to {
-        opacity: 1;
-        transform:
-            translateY(0)
-            scale(1);
-    }
+    animation: resumeAppear .65s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .resume-paper .resume-name {
-    font-size: 30px;
-
-    font-weight: 800;
-
-    color: #222;
-
     margin-bottom: 3px;
+
+    color: #202638;
+    font-size: 30px;
+    font-weight: 800;
 }
 
 .resume-paper .resume-title {
-    color: #7036ff;
-
-    font-size: 14px;
-
-    font-weight: 700;
-
     margin-bottom: 10px;
+
+    color: #5276d7;
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .resume-contact {
     display: flex;
-
     flex-wrap: wrap;
-
     gap: 6px 14px;
 
     padding-bottom: 15px;
 
-    border-bottom: 2px solid #7036ff;
+    border-bottom: 2px solid #648cff;
 
+    color: #626b7c;
     font-size: 9px;
-
-    color: #666;
 }
 
 .resume-section {
     margin-top: 19px;
-
-    animation:
-        fadeUp 0.55s ease both;
-}
-
-.resume-section:nth-child(1) {
-    animation-delay: 0.05s;
-}
-
-.resume-section:nth-child(2) {
-    animation-delay: 0.10s;
-}
-
-.resume-section:nth-child(3) {
-    animation-delay: 0.15s;
-}
-
-.resume-section:nth-child(4) {
-    animation-delay: 0.20s;
-}
-
-.resume-section:nth-child(5) {
-    animation-delay: 0.25s;
-}
-
-.resume-section:nth-child(6) {
-    animation-delay: 0.30s;
+    animation: fadeUp .55s ease both;
 }
 
 .resume-section-title {
-    font-size: 12px;
-
-    font-weight: 800;
-
-    color: #7036ff;
-
-    text-transform: uppercase;
-
     margin-bottom: 7px;
+    padding-bottom: 5px;
 
-    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f5;
 
-    border-bottom: 1px solid #e6e1f5;
+    color: #5276d7;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
 }
 
 .resume-summary {
+    color: #515967;
     font-size: 10px;
-
-    color: #555;
 }
 
 .resume-item {
@@ -957,253 +951,251 @@ body {
 }
 
 .resume-item-title {
+    color: #303746;
     font-size: 11px;
-
     font-weight: 800;
-
-    color: #333;
 }
 
 .resume-item-subtitle {
-    font-size: 9px;
-
-    color: #777;
-
     margin-top: 2px;
+    color: #737d8d;
+    font-size: 9px;
 }
 
 .resume-item-description {
     margin-top: 5px;
 
+    color: #515967;
     font-size: 9px;
-
-    color: #555;
 
     white-space: pre-line;
 }
 
 
-/* =====================================================
-   SKILLS
-===================================================== */
+/* =========================================================
+   RESUME SKILLS
+========================================================= */
 
 .resume-skills {
     display: flex;
-
     flex-wrap: wrap;
-
-    gap: 5px;
+    gap: 6px;
 }
 
 .resume-skill {
-    background: #f0ebff;
-
-    color: #6333d5;
-
-    padding: 4px 7px;
+    padding: 4px 8px;
 
     border-radius: 5px;
 
-    font-size: 8px;
+    background: #edf2ff;
+    color: #4567bd;
 
+    font-size: 8px;
     font-weight: 700;
 
-    transition:
-        transform 0.25s ease,
-        background 0.25s ease,
-        box-shadow 0.25s ease;
+    transition: all .25s ease;
 }
 
 .resume-skill:hover {
-    transform:
-        translateY(-2px)
-        scale(1.03);
-
-    background: #e9e0ff;
-
-    box-shadow:
-        0 5px 12px rgba(112, 54, 255, 0.10);
+    transform: translateY(-2px);
+    background: #dfe8ff;
+    box-shadow: 0 4px 10px rgba(60, 95, 180, .12);
 }
 
 
-/* =====================================================
+/* =========================================================
    DOWNLOAD AREA
-===================================================== */
+========================================================= */
 
 .download-area {
-    background: #ffffff;
-
-    border: 1px solid #eeeeee;
-
-    border-top: none;
-
-    border-radius: 0 0 16px 16px;
-
-    padding: 15px;
-
     display: flex;
-
     gap: 10px;
 
-    animation:
-        fadeUp 0.5s ease 0.15s both;
+    padding: 16px 0 0;
+
+    background: transparent;
+    border: none;
+
+    animation: fadeUp .5s ease both;
 }
 
 .download-btn,
 .edit-btn {
     flex: 1;
 
-    border: none;
+    padding: 12px 10px;
 
+    border: 1px solid transparent;
     border-radius: 9px;
 
-    padding: 11px;
-
     font-family: inherit;
-
     font-size: 11px;
-
-    font-weight: 700;
+    font-weight: 800;
 
     cursor: pointer;
 
-    transition:
-        transform 0.3s cubic-bezier(.22, 1, .36, 1),
-        box-shadow 0.3s ease,
-        background 0.3s ease;
+    transition: all .3s ease;
 }
 
 .download-btn {
-    background: #7036ff;
-
+    background: linear-gradient(105deg, #397cff, #7955ec);
     color: white;
 
-    box-shadow:
-        0 7px 18px rgba(112, 54, 255, 0.16);
+    box-shadow: 0 7px 19px rgba(68, 104, 220, .2);
 }
 
 .download-btn:hover {
-    background: #5d29df;
-
     transform: translateY(-3px);
-
-    box-shadow:
-        0 11px 24px rgba(112, 54, 255, 0.24);
+    box-shadow: 0 12px 25px rgba(68, 104, 220, .35);
 }
 
-.download-btn:active {
-    transform:
-        translateY(-1px)
-        scale(0.98);
+.download-btn i,
+.edit-btn i {
+    margin-right: 5px;
 }
 
 .edit-btn {
-    background: #f1edff;
-
-    color: #7036ff;
+    border-color: rgba(124, 153, 255, .25);
+    background: rgba(79, 111, 202, .12);
+    color: #b7c7ff;
 }
 
 .edit-btn:hover {
-    background: #e7e0ff;
-
     transform: translateY(-3px);
-
-    box-shadow:
-        0 8px 18px rgba(112, 54, 255, 0.08);
+    border-color: var(--primary);
+    background: rgba(79, 111, 202, .22);
+    color: white;
 }
 
+.download-btn:active,
 .edit-btn:active {
-    transform:
-        translateY(-1px)
-        scale(0.98);
+    transform: scale(.98);
 }
 
 
-/* =====================================================
-   SMOOTH SCROLL
-===================================================== */
+/* =========================================================
+   FOCUS ACCESSIBILITY
+========================================================= */
 
-html {
-    scroll-behavior: smooth;
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 3px;
 }
 
 
-/* =====================================================
-   SELECTION
-===================================================== */
-
-::selection {
-    background: #7036ff;
-
-    color: #ffffff;
-}
-
-
-/* =====================================================
-   RESPONSIVE
-===================================================== */
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
 
 @media (max-width: 1050px) {
-
     .builder-layout {
         grid-template-columns: 1fr;
     }
 
     .preview-section {
-        position: static;
+        position: relative;
+        top: auto;
     }
 
     .resume-preview {
         max-width: 800px;
-
         margin: auto;
     }
-
 }
 
 
-@media (max-width: 650px) {
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
 
+@media (max-width: 650px) {
     .builder-navbar {
+        height: 68px;
         padding: 0 4%;
+    }
+
+    .builder-logo {
+        gap: 8px;
+    }
+
+    .logo-icon {
+        width: 37px;
+        height: 37px;
+    }
+
+    .builder-logo h2 {
+        font-size: 13px;
     }
 
     .builder-logo p {
         display: none;
     }
 
-    .builder-logo h2 {
-        font-size: 14px;
-    }
-
     .back-home {
-        padding: 8px 10px;
-
+        padding: 9px 10px;
         font-size: 10px;
     }
 
     .builder-container {
         width: 92%;
+        padding: 35px 0 55px;
+    }
 
-        padding-top: 30px;
+    .builder-heading {
+        margin-bottom: 28px;
+    }
+
+    .builder-heading h1 {
+        font-size: 29px;
+        letter-spacing: -1px;
+    }
+
+    .builder-heading p {
+        font-size: 11px;
+    }
+
+    .builder-layout {
+        gap: 20px;
     }
 
     .resume-form-card {
-        padding: 18px;
+        padding: 19px;
+        border-radius: 14px;
     }
 
     .form-grid {
         grid-template-columns: 1fr;
+        gap: 15px;
     }
 
     .form-group.full {
         grid-column: auto;
     }
 
-    .resume-preview {
-        padding: 25px 20px;
+    .form-section {
+        padding-bottom: 23px;
+        margin-bottom: 23px;
+    }
 
-        min-height: 700px;
+    .form-section-title h2 {
+        font-size: 14px;
+    }
+
+    .preview-section {
+        padding: 15px;
+        border-radius: 14px;
+    }
+
+    .resume-preview {
+        min-height: 650px;
+        padding: 22px 17px;
+    }
+
+    .preview-empty {
+        min-height: 600px;
     }
 
     .resume-paper .resume-name {
@@ -1213,25 +1205,502 @@ html {
     .download-area {
         flex-direction: column;
     }
-
 }
 
 
-/* =====================================================
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+    .back-home {
+        gap: 5px;
+        padding: 8px;
+        font-size: 9px;
+    }
+
+    .builder-logo h2 {
+        font-size: 11px;
+    }
+
+    .builder-heading h1 {
+        font-size: 25px;
+    }
+
+    .resume-form-card {
+        padding: 15px;
+    }
+}
+
+
+/* =========================================================
    REDUCED MOTION
-===================================================== */
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
-        animation-duration: 0.01ms !important;
+        animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
-
         scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
 
-        transition-duration: 0.01ms !important;
+/* =====================================================
+   TALENT VECTOR — OFFICIAL MIDNIGHT AI COLOR OVERRIDE
+===================================================== */
+
+:root {
+    --bg: #0B1220;
+    --bg-soft: #0F192A;
+    --surface: #111C2E;
+    --surface-light: #17243A;
+
+    --primary: #38BDF8;
+    --primary-light: #7DD3FC;
+    --secondary: #A78BFA;
+    --green: #34D399;
+
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
+    --muted: #94A3B8;
+
+    --border: #26364D;
+}
+
+/* PAGE */
+
+body {
+    background:
+        radial-gradient(ellipse at 10% 5%, rgba(56, 189, 248, .09), transparent 35%),
+        radial-gradient(ellipse at 90% 75%, rgba(167, 139, 250, .08), transparent 38%),
+        #0B1220 !important;
+
+    color: #F8FAFC;
+}
+
+/* NAVBAR */
+
+.builder-navbar {
+    background: rgba(11, 18, 32, .94);
+    border-bottom: 1px solid #26364D;
+}
+
+.builder-logo {
+    color: #F8FAFC;
+}
+
+.builder-logo h2 span {
+    color: #38BDF8;
+}
+
+.logo-icon {
+    background: linear-gradient(135deg, #38BDF8, #A78BFA);
+}
+
+.back-home {
+    background: #111C2E;
+    border-color: #26364D;
+    color: #38BDF8;
+}
+
+.back-home:hover {
+    background: #17243A;
+    border-color: #38BDF8;
+}
+
+/* HEADING */
+
+.section-pill {
+    background: rgba(56, 189, 248, .10);
+    border-color: rgba(56, 189, 248, .22);
+    color: #38BDF8;
+}
+
+.builder-heading h1 {
+    color: #F8FAFC;
+}
+
+.builder-heading h1 span {
+    background: linear-gradient(90deg, #38BDF8, #A78BFA);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.builder-heading p {
+    color: #94A3B8;
+}
+
+/* FORM CARD */
+
+.resume-form-card {
+    background: #111C2E;
+    border-color: #26364D;
+}
+
+.resume-form-card:hover {
+    border-color: rgba(56, 189, 248, .35);
+}
+
+/* SECTION DIVIDERS */
+
+.form-section {
+    border-bottom-color: #26364D;
+}
+
+.form-section-title h2 {
+    color: #F8FAFC;
+}
+
+.form-section-title p,
+.form-group small {
+    color: #94A3B8;
+}
+
+/* ICON COLORS */
+
+.form-icon.purple {
+    background: rgba(167, 139, 250, .13);
+    color: #A78BFA;
+}
+
+.form-icon.blue {
+    background: rgba(56, 189, 248, .13);
+    color: #38BDF8;
+}
+
+.form-icon.green {
+    background: rgba(52, 211, 153, .13);
+    color: #34D399;
+}
+
+.form-icon.orange {
+    background: rgba(251, 146, 60, .13);
+    color: #FB923C;
+}
+
+.form-icon.pink {
+    background: rgba(244, 114, 182, .13);
+    color: #F472B6;
+}
+
+/* INPUTS */
+
+.form-group label {
+    color: #CBD5E1;
+}
+
+.form-group:focus-within label {
+    color: #38BDF8;
+}
+
+.form-group input,
+.form-group textarea {
+    background: #0B1220;
+    border-color: #26364D;
+    color: #F8FAFC;
+}
+
+.form-group input:hover,
+.form-group textarea:hover {
+    background: #0F192A;
+    border-color: #38BDF8;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    background: #0F192A;
+    border-color: #38BDF8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #64748B;
+}
+
+/* GENERATE BUTTON */
+
+.generate-btn {
+    background: linear-gradient(110deg, #0EA5E9, #38BDF8);
+    color: #071321;
+    box-shadow: 0 10px 28px rgba(56, 189, 248, .16);
+}
+
+.generate-btn:hover {
+    box-shadow: 0 14px 35px rgba(56, 189, 248, .25);
+}
+
+/* PREVIEW PANEL */
+
+.preview-section {
+    background: #111C2E;
+    border-color: #26364D;
+}
+
+.preview-header h2 {
+    color: #F8FAFC;
+}
+
+.preview-header h2 i {
+    color: #38BDF8;
+}
+
+.preview-header p {
+    color: #94A3B8;
+}
+
+/* WHITE RESUME PAPER — KEEP FOR PDF */
+
+.resume-preview {
+    background: #FFFFFF;
+    border-color: #26364D;
+}
+
+.resume-paper {
+    background: #FFFFFF;
+    color: #222222;
+}
+
+.resume-paper .resume-title,
+.resume-section-title {
+    color: #0EA5E9;
+}
+
+.resume-contact {
+    border-bottom-color: #38BDF8;
+}
+
+/* EMPTY PREVIEW */
+
+.preview-empty h3 {
+    color: #26364D;
+}
+
+.preview-empty p {
+    color: #64748B;
+}
+
+.preview-empty i {
+    color: #38BDF8;
+}
+
+/* DOWNLOAD BUTTONS */
+
+.download-btn {
+    background: linear-gradient(110deg, #0EA5E9, #38BDF8);
+    color: #071321;
+}
+
+.download-btn:hover {
+    background: #38BDF8;
+}
+
+.edit-btn {
+    background: rgba(56, 189, 248, .10);
+    border-color: rgba(56, 189, 248, .2);
+    color: #38BDF8;
+}
+
+.edit-btn:hover {
+    background: rgba(56, 189, 248, .18);
+    color: #7DD3FC;
+}
+
+/* SKILLS */
+
+.resume-skill {
+    background: #E0F2FE;
+    color: #0369A1;
+}
+
+/* MOBILE PREVIEW PANEL */
+
+@media (max-width: 650px) {
+    .preview-section {
+        background: #111C2E;
+    }
+}
+
+/* =====================================================
+   TALENT VECTOR — HOMEPAGE BRANDING MATCH
+===================================================== */
+
+/* EXACT HOMEPAGE TYPOGRAPHY */
+
+body {
+    font-family: 'Manrope', sans-serif !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+.logo-content h2 {
+    font-family: 'Sora', sans-serif !important;
+}
+
+/* LOGO CONTAINER */
+
+.builder-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    text-decoration: none;
+    color: #F8FAFC;
+}
+
+/* LOGO ICON */
+
+.builder-logo .logo-icon {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    background: #17243A;
+    border: 1px solid #26364D;
+    border-radius: 11px;
+
+    color: #38BDF8;
+
+    font-family: 'Sora', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+
+    box-shadow: none;
+    animation: none;
+
+    transition: all .3s ease;
+}
+
+.builder-logo:hover .logo-icon {
+    background: #1B3048;
+    border-color: #38BDF8;
+    transform: translateY(-2px);
+}
+
+/* LOGO TEXT */
+
+.builder-logo .logo-content h2 {
+    margin: 0;
+
+    color: #F8FAFC;
+
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+
+    letter-spacing: -.5px;
+    line-height: 1.2;
+}
+
+.builder-logo .logo-content h2 span {
+    color: #38BDF8;
+}
+
+/* HOMEPAGE TAGLINE */
+
+.builder-logo .logo-content p {
+    margin-top: 5px;
+
+    color: #94A3B8;
+
+    font-family: 'Manrope', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 1.3px;
+    line-height: 1.3;
+}
+
+/* HEADING TYPOGRAPHY */
+
+.builder-heading h1 {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+}
+
+.form-section-title h2,
+.preview-header h2 {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+}
+
+.section-pill,
+.back-home,
+.generate-btn,
+.download-btn,
+.edit-btn {
+    font-family: 'Manrope', sans-serif;
+}
+
+/* MOBILE LOGO */
+
+@media (max-width: 650px) {
+    .builder-logo .logo-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 21px;
     }
 
+    .builder-logo .logo-content h2 {
+        font-size: 13px;
+    }
+
+    .builder-logo .logo-content p {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+}
+.builder-navbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.builder-navbar .logo-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0B1220;
+    background: #38BDF8;
+}
+
+.builder-navbar .logo h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.builder-navbar .logo h2 span {
+    color: #38BDF8;
+}
+
+.builder-navbar .logo p {
+    font-family: 'Manrope', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: #94A3B8;
+    margin: 3px 0 0;
 }

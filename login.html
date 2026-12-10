@@ -280,6 +280,7 @@ loginEmail.addEventListener("input", clearLoginMessage);
 loginPassword.addEventListener("input", clearLoginMessage);
 
 
+
 /* LOGIN */
 const API_BASE_URL = "http://127.0.0.1:5000";
 
@@ -305,22 +306,33 @@ loginForm.addEventListener("submit", async function (e) {
         });
 
         const data = await response.json().catch(() => ({}));
+
         if (!response.ok || !data.success) {
             throw new Error(data.message || "Unable to sign in. Please try again.");
         }
 
-        // Keep only non-sensitive display information. Never store the password.
+        // Store non-sensitive display information.
         localStorage.removeItem("talentVectorLoggedIn");
+
         localStorage.setItem("talentVectorUser", JSON.stringify({
             name: data.user.name,
-            email: data.user.email
+            email: data.user.email,
+            role: data.user.role
         }));
 
         loginButton.querySelector(".button-text").textContent = "Welcome back";
         loginButton.querySelector(".button-arrow").textContent = "✓";
-        window.location.href = "dashboard.html";
+
+        // Redirect according to account role.
+        if (String(data.user.role).toLowerCase() === "admin") {
+            window.location.href = "admin.html";
+        } else {
+            window.location.href = "dashboard.html";
+        }
+
     } catch (error) {
         showLoginMessage(error.message || "Could not connect to Talent Vector. Please try again.");
+
         loginButton.disabled = false;
         loginButton.classList.remove("loading");
         loginButton.querySelector(".button-text").textContent = "Sign in";
