@@ -323,12 +323,16 @@ loginForm.addEventListener("submit", async function (e) {
         loginButton.querySelector(".button-text").textContent = "Welcome back";
         loginButton.querySelector(".button-arrow").textContent = "✓";
 
-        // Redirect according to account role.
-        if (String(data.user.role).toLowerCase() === "admin") {
-            window.location.href = "admin.html";
-        } else {
-            window.location.href = "dashboard.html";
-        }
+        // Redirect after successful login.
+const nextPage = new URLSearchParams(window.location.search).get("next");
+
+if (nextPage === "resume-builder.html") {
+    window.location.href = "resume-builder.html";
+} else if (String(data.user.role).toLowerCase() === "admin") {
+    window.location.href = "admin.html";
+} else {
+    window.location.href = "dashboard.html";
+}
 
     } catch (error) {
         showLoginMessage(error.message || "Could not connect to Talent Vector. Please try again.");

@@ -3046,6 +3046,35 @@ def analyze_resume(text):
 # ADMIN ACCESS PROTECTION
 # =========================================================
 
+# =========================================================
+# LOGIN ACCESS PROTECTION
+# =========================================================
+
+def login_required(view_function):
+    @wraps(view_function)
+    def wrapped_view(*args, **kwargs):
+
+        user_id = session.get("user_id")
+
+        if not user_id:
+            return jsonify({
+                "success": False,
+                "message": "Please log in to use this feature."
+            }), 401
+
+        user = db.session.get(User, user_id)
+
+        if not user or user.status != "active":
+            session.clear()
+            return jsonify({
+                "success": False,
+                "message": "Your account is unavailable. Please log in again."
+            }), 401
+
+        return view_function(*args, **kwargs)
+
+    return wrapped_view
+
 def admin_required(view_function):
     @wraps(view_function)
     def wrapped_view(*args, **kwargs):
@@ -3753,6 +3782,7 @@ def database_health():
 # =========================================================
 
 @app.route("/api/upload-resume", methods=["POST"])
+@login_required
 def upload_resume():
 
     if "resume" not in request.files:
