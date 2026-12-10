@@ -463,6 +463,7 @@ function startAnalysis() {
     );
 
 
+
 const formData = new FormData();
 formData.append("resume", file);
 
@@ -489,6 +490,7 @@ fetch(
     console.log("Talent Vector Analysis:", data.analysis);
 
     const analysis = data.analysis;
+
 
 
         // =================================================
