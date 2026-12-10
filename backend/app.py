@@ -37,9 +37,12 @@ app = Flask(__name__)
 
 # Browser session security. Set SECRET_KEY in Render and local backend/.env.
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SECURE"] = os.getenv("FLASK_ENV", "").lower() == "production" or bool(os.getenv("RENDER"))
-app.config["SESSION_COOKIE_SAMESITE"] = "LAX"
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_DOMAIN"] = None
+
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 app.config["SESSION_REFRESH_EACH_REQUEST"] = True
 
