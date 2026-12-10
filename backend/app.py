@@ -75,6 +75,7 @@ CORS(
 # POSTGRESQL DATABASE FOUNDATION
 # =========================================================
 
+
 database_url = os.getenv("DATABASE_URL", "").strip()
 DATABASE_CONFIGURED = bool(database_url)
 
@@ -94,16 +95,33 @@ if DATABASE_CONFIGURED:
     query_params.pop("sslmode", None)
     database_url = parsed_url.set(query=query_params)
 
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-        "pool_pre_ping": True,
-        "connect_args": {
+    engine_options = {
+        "pool_pre_ping": True
+    }
+
+    # SSL is enabled by default for local development.
+    # Render internal PostgreSQL connections do not require SSL.
+    database_ssl = os.getenv("DATABASE_SSL", "true").lower()
+
+    if database_ssl in ("true", "1", "yes"):
+        engine_options["connect_args"] = {
             "ssl_context": ssl.create_default_context()
         }
-    }
+
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_options
+
 else:
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
         "pool_pre_ping": True
     }
+
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    database_url or "sqlite:///talent_vector_dev.db"
+)
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
     database_url or "sqlite:///talent_vector_dev.db"
