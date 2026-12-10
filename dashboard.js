@@ -462,31 +462,34 @@ function startAnalysis() {
         "info"
     );
 
-    const formData = new FormData();
-    formData.append("resume", file);
 
-    fetch(
-        "https://talent-vector.onrender.com/api/upload-resume",
-        {
-            method: "POST",
-            body: formData
-        }
-    )
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Server returned an error.");
-        }
+const formData = new FormData();
+formData.append("resume", file);
 
-        return response.json();
-    })
-    .then(data => {
-        if (!data.success) {
-            throw new Error(data.message || "Analysis failed.");
-        }
+fetch(
+    "https://talent-vector.onrender.com/api/upload-resume",
+    {
+        method: "POST",
+        credentials: "include",
+        body: formData
+    }
+)
+.then(response => {
+    if (!response.ok) {
+        throw new Error("Server returned an error.");
+    }
 
-        console.log("Talent Vector Analysis:", data.analysis);
+    return response.json();
+})
+.then(data => {
+    if (!data.success) {
+        throw new Error(data.message || "Analysis failed.");
+    }
 
-        const analysis = data.analysis;
+    console.log("Talent Vector Analysis:", data.analysis);
+
+    const analysis = data.analysis;
+
 
         // =================================================
         // JOB MATCHING
