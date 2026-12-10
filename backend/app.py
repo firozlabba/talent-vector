@@ -1,13 +1,21 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, session
 from flask_cors import CORS
+from sqlalchemy import text
+from database import db, init_database
 
 from PyPDF2 import PdfReader
+try:
+    import fitz
+except Exception:
+    fitz = None
 from docx import Document
 
 import os
 import re
 import json
-from datetime import datetime
+import secrets
+from datetime import datetime, timedelta, timezone
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from dotenv import load_dotenv
 from google import genai
@@ -26,7 +34,64 @@ load_dotenv(
 )
 
 app = Flask(__name__)
-CORS(app)
+
+# Browser session security. Set SECRET_KEY in Render and local backend/.env.
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("FLASK_ENV", "").lower() == "production" or bool(os.getenv("RENDER"))
+app.config["SESSION_COOKIE_SAMESITE"] = "LAX"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
+app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+
+_frontend_origins = [
+    "https://talentvector.netlify.app",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://localhost:5501",
+    "http://127.0.0.1:5501",
+]
+_extra_origin = os.getenv("FRONTEND_ORIGIN", "").strip().rstrip("/")
+if _extra_origin:
+    _frontend_origins.append(_extra_origin)
+
+CORS(
+    app,
+    origins=list(dict.fromkeys(_frontend_origins)),
+    supports_credentials=True,
+    allow_headers=["Content-Type"],
+    methods=["GET", "POST", "OPTIONS"],
+)
+
+# =========================================================
+# POSTGRESQL DATABASE FOUNDATION
+# =========================================================
+
+# Render may provide postgres://; SQLAlchemy uses the explicit
+# PostgreSQL + psycopg driver URL. Keep credentials in Render env vars.
+database_url = os.getenv("DATABASE_URL", "").strip()
+DATABASE_CONFIGURED = bool(database_url)
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif database_url.startswith("postgresql://"):
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+# A local SQLite fallback keeps the existing app runnable on a developer
+# machine before DATABASE_URL is configured. Render uses PostgreSQL.
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url or "sqlite:///talent_vector_dev.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
+
+db.init_app(app)
+
+# Import model declarations before creating the initial tables.
+from database import (  # noqa: E402
+    User, Resume, ResumeAnalysis, JobMatch, ActivityLog,
+    Feedback, WebsiteSetting, AdminSession
+)
+
+if DATABASE_CONFIGURED:
+    with app.app_context():
+        init_database()
 
 
 # =========================================================
@@ -40,9 +105,11 @@ GEMINI_API_KEY = os.getenv(
 if GEMINI_API_KEY:
 
     gemini_client = genai.Client(
-    api_key=GEMINI_API_KEY,
-    http_options={"timeout": 15000}
-)
+        api_key=GEMINI_API_KEY,
+        http_options={
+            "timeout": 15000
+        }
+    )
 
 else:
 
@@ -93,17 +160,130 @@ def extract_pdf_text(file_path):
 
     text = ""
 
-    reader = PdfReader(file_path)
+    # -----------------------------------------------------
+    # METHOD 1: PyPDF2
+    # -----------------------------------------------------
 
-    for page in reader.pages:
+    try:
 
-        page_text = page.extract_text()
+        reader = PdfReader(
+            file_path
+        )
 
-        if page_text:
+        for page in reader.pages:
 
-            text += page_text + "\n"
+            try:
 
-    return text
+                page_text = page.extract_text()
+
+                if page_text:
+
+                    text += (
+                        page_text
+                        +
+                        "\n"
+                    )
+
+            except Exception as error:
+
+                print(
+                    "PyPDF2 page extraction error:",
+                    repr(error)
+                )
+
+    except Exception as error:
+
+        print(
+            "PyPDF2 PDF extraction error:",
+            repr(error)
+        )
+
+
+    # -----------------------------------------------------
+    # METHOD 2: PyMuPDF FALLBACK
+    # -----------------------------------------------------
+
+    if len(text.strip()) < 50 and fitz is not None:
+
+        print(
+            "PyPDF2 extracted little/no text."
+        )
+
+        print(
+            "Trying PyMuPDF..."
+        )
+
+        fitz_text = ""
+
+        try:
+
+            pdf_document = fitz.open(
+                file_path
+            )
+
+            for page in pdf_document:
+
+                try:
+
+                    page_text = page.get_text(
+                        "text"
+                    )
+
+                    if page_text:
+
+                        fitz_text += (
+                            page_text
+                            +
+                            "\n"
+                        )
+
+                except Exception as error:
+
+                    print(
+                        "PyMuPDF page extraction error:",
+                        repr(error)
+                    )
+
+            pdf_document.close()
+
+        except Exception as error:
+
+            print(
+                "PyMuPDF extraction error:",
+                repr(error)
+            )
+
+        if len(
+            fitz_text.strip()
+        ) > len(
+            text.strip()
+        ):
+
+            text = fitz_text
+
+
+    # -----------------------------------------------------
+    # CLEAN TEXT
+    # -----------------------------------------------------
+
+    text = text.replace(
+        "\x00",
+        " "
+    )
+
+    text = re.sub(
+        r"\n{3,}",
+        "\n\n",
+        text
+    )
+
+    text = re.sub(
+        r"[ \t]{2,}",
+        " ",
+        text
+    )
+
+    return text.strip()
 
 
 # =========================================================
@@ -112,7 +292,9 @@ def extract_pdf_text(file_path):
 
 def extract_docx_text(file_path):
 
-    document = Document(file_path)
+    document = Document(
+        file_path
+    )
 
     text = ""
 
@@ -120,7 +302,11 @@ def extract_docx_text(file_path):
 
         if paragraph.text.strip():
 
-            text += paragraph.text + "\n"
+            text += (
+                paragraph.text
+                +
+                "\n"
+            )
 
     return text
 
@@ -2827,6 +3013,159 @@ def analyze_resume(text):
     }
 
 
+
+# =========================================================
+# SECURE AUTHENTICATION API
+# =========================================================
+
+def _auth_response(message, status_code=400):
+    return jsonify({"success": False, "message": message}), status_code
+
+
+def _log_auth_event(event_type, user=None, description=None):
+    """Record authentication events without storing passwords or session IDs."""
+    try:
+        entry = ActivityLog(
+            user_id=user.id if user else None,
+            event_type=event_type,
+            description=description,
+            ip_address=(request.headers.get("X-Forwarded-For", request.remote_addr) or "")[:45],
+            user_agent=(request.headers.get("User-Agent") or "")[:1000],
+        )
+        db.session.add(entry)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Could not write authentication activity log")
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def auth_register():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name", "")).strip()
+    email = str(data.get("email", "")).strip().lower()
+    password = data.get("password", "")
+
+    if not name or len(name) > 120:
+        return _auth_response("Please enter a valid name.")
+    if not email or len(email) > 255 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return _auth_response("Please enter a valid email address.")
+    if not isinstance(password, str) or len(password) < 8 or len(password) > 128:
+        return _auth_response("Password must contain 8–128 characters.")
+
+    try:
+        existing = User.query.filter_by(email=email).first()
+        if existing:
+            return _auth_response("An account with this email already exists. Please log in.", 409)
+
+        # Never accept role/status from the public registration request.
+        user = User(
+            name=name,
+            email=email,
+            password_hash=generate_password_hash(password),
+            role="user",
+            status="active",
+        )
+        db.session.add(user)
+        db.session.flush()
+
+        db.session.add(ActivityLog(
+            user_id=user.id,
+            event_type="account_registered",
+            description="User account created.",
+            ip_address=(request.headers.get("X-Forwarded-For", request.remote_addr) or "")[:45],
+            user_agent=(request.headers.get("User-Agent") or "")[:1000],
+        ))
+        db.session.commit()
+        return jsonify({
+            "success": True,
+            "message": "Account created successfully. Please log in.",
+        }), 201
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Registration failed")
+        return _auth_response("We couldn't create your account right now. Please try again.", 500)
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    password = data.get("password", "")
+
+    if not email or not isinstance(password, str) or not password:
+        return _auth_response("Please enter your email and password.")
+
+    try:
+        user = User.query.filter_by(email=email).first()
+        # Keep the response generic so the endpoint does not disclose account existence.
+        if not user or not check_password_hash(user.password_hash, password):
+            _log_auth_event("login_failed", user=user, description="Invalid login attempt.")
+            return _auth_response("Incorrect email or password. Please try again.", 401)
+
+        if user.status != "active":
+            _log_auth_event("login_blocked", user=user, description="Login denied because the account is not active.")
+            return _auth_response("This account is currently unavailable. Please contact support.", 403)
+
+        session.clear()
+        session["user_id"] = user.id
+        session.permanent = True
+        user.last_login_at = datetime.now(timezone.utc)
+        db.session.add(ActivityLog(
+            user_id=user.id,
+            event_type="login_success",
+            description="User signed in.",
+            ip_address=(request.headers.get("X-Forwarded-For", request.remote_addr) or "")[:45],
+            user_agent=(request.headers.get("User-Agent") or "")[:1000],
+        ))
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Login successful.",
+            "user": {"id": user.id, "name": user.name, "email": user.email, "role": user.role},
+        }), 200
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Login failed")
+        return _auth_response("We couldn't sign you in right now. Please try again.", 500)
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def auth_me():
+    user_id = session.get("user_id")
+    if not user_id:
+        return _auth_response("Authentication required.", 401)
+
+    user = db.session.get(User, user_id)
+    if not user or user.status != "active":
+        session.clear()
+        return _auth_response("This account is currently unavailable. Please log in again.", 401)
+
+    return jsonify({
+        "success": True,
+        "user": {"id": user.id, "name": user.name, "email": user.email, "role": user.role},
+    }), 200
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout():
+    user_id = session.get("user_id")
+    user = db.session.get(User, user_id) if user_id else None
+    if user:
+        _log_auth_event("logout", user=user, description="User signed out.")
+    session.clear()
+    response = jsonify({"success": True, "message": "Logged out."})
+    response.delete_cookie(
+        app.config.get("SESSION_COOKIE_NAME", "session"),
+        path="/",
+        secure=app.config["SESSION_COOKIE_SECURE"],
+        httponly=True,
+        samesite="None",
+    )
+    return response, 200
+
+
 # =========================================================
 # HOME
 # =========================================================
@@ -2851,6 +3190,25 @@ def home():
             else
             "not configured"
     })
+
+
+# =========================================================
+# DATABASE CONNECTION CHECK
+# =========================================================
+
+@app.route("/api/health/database", methods=["GET"])
+def database_health():
+    """Return a safe database status without exposing credentials."""
+    if not DATABASE_CONFIGURED:
+        return jsonify({"status": "not_configured", "database": "PostgreSQL"}), 503
+
+    try:
+        db.session.execute(text("SELECT 1"))
+        return jsonify({"status": "connected", "database": "PostgreSQL"}), 200
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Database health check failed")
+        return jsonify({"status": "unavailable", "database": "PostgreSQL"}), 503
 
 
 # =========================================================
@@ -2921,6 +3279,11 @@ def upload_resume():
             file_path
         )
 
+        print(
+            "Extracted resume text length:",
+            len(resume_text)
+        )
+
         if not resume_text.strip():
 
             return jsonify({
@@ -2929,7 +3292,7 @@ def upload_resume():
                     False,
 
                 "message":
-                    "Could not extract text from the resume."
+                    "Could not extract text from the resume. Please upload a text-based PDF, DOC or DOCX file."
             }), 400
 
         analysis = analyze_resume(

@@ -1,196 +1,341 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Talent Vector</title>
 
-    <title>Login | Talent Vector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="auth.css">
-
 </head>
 
 <body>
 
 <div class="auth-container">
 
-    <div class="auth-left">
+    <!-- LEFT: AI BRAND EXPERIENCE -->
 
-        <!-- Logo → Home -->
+    <section class="auth-left">
 
         <a href="index.html" class="brand">
-
             <div class="brand-icon">V</div>
 
-            <div>
-                <h2>TALENT <span>VECTOR</span></h2>
-                <p>AI-Powered Career Intelligence</p>
+            <div class="brand-info">
+                <h2>TALENT<span>VECTOR</span></h2>
+                <p>INTELLIGENCE FOR YOUR NEXT MOVE</p>
             </div>
-
         </a>
 
+        <div class="ai-visual">
 
-        <div class="left-content">
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <div class="visual-orbit orbit-three"></div>
 
-            <h1>
-                Find Your<br>
-                <span>Career Direction</span>
-            </h1>
+            <div class="visual-core">
+                <span>V</span>
+                <div class="core-pulse"></div>
+            </div>
 
-            <p>
-                Let AI analyze your resume, discover the best
-                job opportunities, identify skill gaps and create
-                a personalized learning roadmap.
-            </p>
+            <div class="orbit-dot dot-one"></div>
+            <div class="orbit-dot dot-two"></div>
+            <div class="orbit-dot dot-three"></div>
+            <div class="orbit-dot dot-four"></div>
+
+            <div class="floating-label label-one">
+                <span class="status-dot"></span>
+                AI CAREER INTELLIGENCE
+            </div>
+
+            <div class="floating-label label-two">
+                <span class="status-dot"></span>
+                SKILL ANALYSIS
+            </div>
 
         </div>
 
-    </div>
+        <div class="left-content">
+
+            <span class="eyebrow">
+                THE FUTURE OF CAREER DISCOVERY
+            </span>
+
+            <h1>
+                Your potential.<br>
+                <span>Decoded by AI.</span>
+            </h1>
+
+            <p>
+                Transform your experience into opportunity.
+                Discover your strengths, identify career gaps
+                and build a smarter path towards your future.
+            </p>
+
+            <div class="feature-line">
+                <span>01 / RESUME INTELLIGENCE</span>
+                <span>02 / CAREER DISCOVERY</span>
+                <span>03 / SKILL EVOLUTION</span>
+            </div>
+
+        </div>
+
+        <div class="left-footer">
+            <span>BUILT FOR WHAT'S NEXT.</span>
+            <span>TV. — 2026</span>
+        </div>
+
+    </section>
 
 
-    <div class="auth-right">
+    <!-- RIGHT: LOGIN -->
+
+    <section class="auth-right">
 
         <div class="auth-card">
 
-            <div class="auth-icon">
-                🔐
+            <div class="card-top">
+                <span class="card-label">
+                    <span class="live-dot"></span>
+                    SECURE MEMBER ACCESS
+                </span>
+
+                <span class="card-number">01 / 01</span>
             </div>
 
-            <h1>Welcome Back</h1>
+            <div class="auth-heading">
 
-            <p class="subtitle">
-                Login to continue your career journey
-            </p>
+                <div class="auth-icon">✳</div>
+
+                <span class="welcome-label">
+                    YOUR CAREER WORKSPACE
+                </span>
+
+                <h1>Welcome <em>back.</em></h1>
+
+                <p>
+                    Sign in and continue where your next
+                    opportunity begins.
+                </p>
+
+            </div>
 
 
             <form id="loginForm">
 
-                <label>Email</label>
+                <div class="form-group">
 
-                <input
-                    type="email"
-                    id="loginEmail"
-                    placeholder="Enter your email"
-                    required
-                >
+                    <label for="loginEmail">EMAIL ADDRESS</label>
 
+                    <div class="input-wrap">
+                        <span class="input-icon">✉</span>
 
-                <label>Password</label>
-
-                <input
-                    type="password"
-                    id="loginPassword"
-                    placeholder="Enter your password"
-                    required
-                >
-
-
-                <div class="forgot">
-
-                    <a href="#">
-                        Forgot password?
-                    </a>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
 
                 </div>
 
 
-                <button type="submit">
-                    Login
+                <div class="form-group">
+
+                    <label for="loginPassword">PASSWORD</label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">⌑</span>
+
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password"
+                        >
+                            SHOW
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <div class="forgot">
+                    <a href="#" id="forgotLink">
+                        Forgot password?
+                    </a>
+                </div>
+
+
+                <div
+                    class="form-message"
+                    id="loginMessage"
+                    role="alert"
+                    aria-live="polite"
+                ></div>
+
+
+                <button type="submit" class="login-button" id="loginButton">
+
+                    <span class="button-text">Enter Workspace</span>
+
+                    <span class="button-arrow">↗</span>
+
                 </button>
 
             </form>
 
 
             <div class="separator">
-                <span>OR</span>
+                <span>NEW TO TALENT VECTOR?</span>
             </div>
 
 
             <p class="account-text">
-
                 Don't have an account?
-
-                <a href="register.html">
-                    Create Account
-                </a>
-
+                <a href="register.html">Create your account ↗</a>
             </p>
 
 
             <a href="index.html" class="back-home">
-                ← Back to Home
+                ← Return to homepage
             </a>
+
+
+            <div class="card-footer">
+                <span>YOUR NEXT CHAPTER STARTS HERE.</span>
+                <span>© TV.</span>
+            </div>
 
         </div>
 
-    </div>
+    </section>
 
 </div>
 
 
 <script>
 
-document
-.getElementById("loginForm")
-.addEventListener("submit", function(e) {
+const loginForm = document.getElementById("loginForm");
+console.log("Login form found:", loginForm);
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginMessage = document.getElementById("loginMessage");
+const loginButton = document.getElementById("loginButton");
+const togglePassword = document.getElementById("togglePassword");
+
+
+/* SHOW / HIDE PASSWORD */
+
+togglePassword.addEventListener("click", function () {
+
+    const isPassword = loginPassword.type === "password";
+
+    loginPassword.type = isPassword ? "text" : "password";
+
+    togglePassword.textContent = isPassword ? "HIDE" : "SHOW";
+
+    togglePassword.setAttribute(
+        "aria-label",
+        isPassword ? "Hide password" : "Show password"
+    );
+
+});
+
+
+/* INLINE MESSAGE */
+
+function showLoginMessage(message) {
+
+    loginMessage.textContent = message;
+
+    loginMessage.classList.add("show");
+
+}
+
+function clearLoginMessage() {
+
+    loginMessage.textContent = "";
+
+    loginMessage.classList.remove("show");
+
+}
+
+loginEmail.addEventListener("input", clearLoginMessage);
+loginPassword.addEventListener("input", clearLoginMessage);
+
+
+/* LOGIN */
+const API_BASE_URL = "http://127.0.0.1:5000";
+
+loginForm.addEventListener("submit", async function (e) {
+    console.log("LOGIN SUBMIT EVENT FIRED");
+    e.preventDefault();
+    clearLoginMessage();
+
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    loginButton.disabled = true;
+    loginButton.classList.add("loading");
+    loginButton.querySelector(".button-text").textContent = "Entering workspace...";
+    loginButton.querySelector(".button-arrow").textContent = "···";
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to sign in. Please try again.");
+        }
+
+        // Keep only non-sensitive display information. Never store the password.
+        localStorage.removeItem("talentVectorLoggedIn");
+        localStorage.setItem("talentVectorUser", JSON.stringify({
+            name: data.user.name,
+            email: data.user.email
+        }));
+
+        loginButton.querySelector(".button-text").textContent = "Welcome back";
+        loginButton.querySelector(".button-arrow").textContent = "✓";
+        window.location.href = "dashboard.html";
+    } catch (error) {
+        showLoginMessage(error.message || "Could not connect to Talent Vector. Please try again.");
+        loginButton.disabled = false;
+        loginButton.classList.remove("loading");
+        loginButton.querySelector(".button-text").textContent = "Sign in";
+        loginButton.querySelector(".button-arrow").textContent = "→";
+    }
+});
+
+
+/* FORGOT PASSWORD */
+
+document.getElementById("forgotLink").addEventListener("click", function (e) {
 
     e.preventDefault();
 
-    const email =
-        document.getElementById("loginEmail").value;
-
-    const password =
-        document.getElementById("loginPassword").value;
-
-
-    const savedUser =
-        JSON.parse(
-            localStorage.getItem("talentVectorUser")
-        );
-
-
-    if (!savedUser) {
-
-        alert(
-            "No account found. Please register first."
-        );
-
-        window.location.href =
-            "register.html";
-
-        return;
-    }
-
-
-    if (
-        email === savedUser.email &&
-        password === savedUser.password
-    ) {
-
-        localStorage.setItem(
-            "talentVectorLoggedIn",
-            "true"
-        );
-
-
-        alert(
-            "Login successful!"
-        );
-
-
-        window.location.href =
-            "dashboard.html";
-
-    } else {
-
-        alert(
-            "Incorrect email or password."
-        );
-
-    }
+    showLoginMessage("Password recovery is not configured yet. Please contact support.");
 
 });
 
