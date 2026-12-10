@@ -120,20 +120,20 @@ app.config["SQLALCHEMY_DATABASE_URI"] = (
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Initialize SQLAlchemy only once
 db.init_app(app)
 
-
-app.config["SQLALCHEMY_DATABASE_URI"] = (
-    database_url or "sqlite:///talent_vector_dev.db"
-)
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
-db.init_app(app)
 
 # Import model declarations before creating the initial tables.
-from database import (  # noqa: E402
-    User, Resume, ResumeAnalysis, JobMatch, ActivityLog,
-    Feedback, WebsiteSetting, AdminSession
+from database import (
+    User,
+    Resume,
+    ResumeAnalysis,
+    JobMatch,
+    ActivityLog,
+    Feedback,
+    WebsiteSetting,
+    AdminSession
 )
 
 if DATABASE_CONFIGURED:
