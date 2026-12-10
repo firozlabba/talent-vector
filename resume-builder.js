@@ -2,7 +2,43 @@
 // TALENT VECTOR - RESUME BUILDER
 // Text-Based PDF Version
 // ==========================================
+// ==========================================
+// AUTHENTICATION PROTECTION
+// ==========================================
 
+const API_BASE_URL = "https://talent-vector.onrender.com";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    document.body.style.visibility = "hidden";
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/api/auth/me`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            window.location.replace("login.html?next=resume-builder.html");
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            window.location.replace("login.html?next=resume-builder.html");
+            return;
+        }
+
+        document.body.style.visibility = "visible";
+
+    } catch (error) {
+        console.error("Authentication check failed:", error);
+        window.location.replace("login.html?next=resume-builder.html");
+    }
+});
 
 // ------------------------------------------
 // GET VALUE
