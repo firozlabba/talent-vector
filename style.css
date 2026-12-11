@@ -5589,3 +5589,469 @@ footer {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* =========================================================
+   TALENT VECTOR — HOMEPAGE EXPERIENCE POLISH
+   Phase 01: premium motion, feedback and accessibility
+   Added after the existing stylesheet to preserve prior design.
+========================================================= */
+
+:root {
+    --tv-motion-fast: 220ms;
+    --tv-motion-medium: 420ms;
+    --tv-motion-slow: 760ms;
+    --tv-motion-ease: cubic-bezier(.2, .75, .25, 1);
+}
+
+/* Scroll progress: a quiet, always-visible navigation cue */
+.tv-scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    z-index: 2005;
+    pointer-events: none;
+    background: rgba(148, 163, 184, .08);
+}
+
+.tv-scroll-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, #38BDF8, #A78BFA, #6EE7B7);
+    box-shadow: 0 0 12px rgba(56, 189, 248, .45);
+    will-change: transform;
+}
+
+/* Navigation micro-interactions */
+.navbar nav a {
+    transition: color var(--tv-motion-fast) ease, transform var(--tv-motion-fast) ease;
+}
+
+.navbar nav a:hover {
+    transform: translateY(-2px);
+}
+
+.logo-icon {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform var(--tv-motion-medium) var(--tv-motion-ease),
+                box-shadow var(--tv-motion-medium) ease;
+}
+
+.logo:hover .logo-icon,
+.footer-logo:hover .logo-icon {
+    transform: rotate(-7deg) translateY(-2px);
+    box-shadow: 0 9px 24px rgba(56, 189, 248, .2);
+}
+
+.logo-icon::after {
+    content: "";
+    position: absolute;
+    inset: -60% auto -60% -85%;
+    width: 55%;
+    transform: rotate(24deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+    transition: left .7s ease;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.logo:hover .logo-icon::after,
+.footer-logo:hover .logo-icon::after {
+    left: 140%;
+}
+
+/* Hero: softly animate the status indicator and underline */
+.eyebrow-dot {
+    animation: tvStatusPulse 2.4s ease-in-out infinite;
+}
+
+.title-line {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.title-line::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -55%;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: skewX(-24deg);
+    animation: tvLineShimmer 4.8s 1.2s ease-in-out infinite;
+}
+
+@keyframes tvStatusPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(56, 189, 248, .10), 0 0 0 rgba(56,189,248,0); }
+    50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, .02), 0 0 16px rgba(56,189,248,.4); }
+}
+
+@keyframes tvLineShimmer {
+    0%, 22% { left: -55%; }
+    55%, 100% { left: 125%; }
+}
+
+/* Hero insight cards: clearer hover feedback without cursor-following effects */
+.score-card {
+    transition: border-color .35s ease, box-shadow .35s ease, background .35s ease;
+}
+
+.score-card:hover {
+    border-color: rgba(56, 189, 248, .65);
+    background: #17283F;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .35), 0 0 22px rgba(56, 189, 248, .12);
+}
+
+.score-card .card-icon,
+.score-card .circle-score {
+    transition: transform .35s var(--tv-motion-ease), box-shadow .35s ease;
+}
+
+.score-card:hover .card-icon,
+.score-card:hover .circle-score {
+    transform: scale(1.09) rotate(-5deg);
+    box-shadow: 0 0 18px rgba(56, 189, 248, .15);
+}
+
+/* Statistics: reveal each metric as a distinct premium tile */
+.stats {
+    position: relative;
+    isolation: isolate;
+}
+
+.stats::before {
+    content: "";
+    position: absolute;
+    inset: 0 8% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56,189,248,.45), rgba(167,139,250,.45), transparent);
+    opacity: .8;
+}
+
+.stats .stat {
+    position: relative;
+    padding: 8px 10px;
+    border-radius: 16px;
+    transition: transform .35s var(--tv-motion-ease), background .35s ease;
+}
+
+.stats .stat:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,.025);
+}
+
+.stats .stat h2 {
+    transition: color .3s ease, text-shadow .3s ease;
+}
+
+.stats .stat:hover h2 {
+    color: #7DD3FC;
+    text-shadow: 0 0 20px rgba(56,189,248,.22);
+}
+
+/* About highlights: coordinated icon and content feedback */
+.about-highlights > div {
+    transition: transform .35s var(--tv-motion-ease), background .35s ease,
+                border-color .35s ease, box-shadow .35s ease;
+}
+
+.about-highlights > div:hover {
+    transform: translateX(6px);
+}
+
+.about-highlights > div span {
+    transition: color .3s ease;
+}
+
+.about-highlights > div:hover span {
+    color: #D5E7F5;
+}
+
+/* Platform cards: premium lift and clear interactive state */
+.premium-feature-card {
+    transform-origin: center bottom;
+    backface-visibility: hidden;
+    transition: transform .42s var(--tv-motion-ease),
+                border-color .42s ease, box-shadow .42s ease,
+                background .42s ease;
+}
+
+.premium-feature-card:hover {
+    transform: translateY(-10px) scale(1.012);
+    box-shadow: 0 26px 55px rgba(0,0,0,.32), 0 0 26px rgba(56,189,248,.09);
+}
+
+.premium-feature-card .feature-checks span {
+    transition: transform .3s var(--tv-motion-ease), color .3s ease;
+}
+
+.premium-feature-card:hover .feature-checks span:nth-child(1) { transform: translateX(3px); }
+.premium-feature-card:hover .feature-checks span:nth-child(2) { transform: translateX(6px); }
+.premium-feature-card:hover .feature-checks span:nth-child(3) { transform: translateX(9px); }
+
+.premium-feature-card > a {
+    transition: color .3s ease, gap .3s var(--tv-motion-ease);
+}
+
+.premium-feature-card:hover > a {
+    color: #7DD3FC;
+    gap: 14px;
+}
+
+/* How it works: timeline fills when the section is reached */
+.process-line {
+    overflow: hidden;
+    background: rgba(71, 85, 105, .55);
+}
+
+.process-line::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, #A78BFA, #38BDF8, #34D399, #FB923C, #F472B6);
+    transition: transform 1.35s cubic-bezier(.2,.7,.2,1);
+}
+
+.process-wrapper.tv-process-active .process-line::after {
+    transform: scaleX(1);
+}
+
+.process-step {
+    transition: transform .38s var(--tv-motion-ease), filter .38s ease;
+}
+
+.process-step:hover {
+    transform: translateY(-7px);
+}
+
+.process-icon {
+    position: relative;
+    transition: transform .38s var(--tv-motion-ease), box-shadow .38s ease;
+}
+
+.process-icon::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(.78);
+    transition: opacity .38s ease, transform .38s var(--tv-motion-ease);
+}
+
+.process-step:hover .process-icon::after {
+    opacity: .42;
+    transform: scale(1.08);
+}
+
+.process-step:hover .process-number {
+    letter-spacing: 1.8px;
+}
+
+.process-number {
+    transition: letter-spacing .3s ease;
+}
+
+/* Recruiter panel: make the data points respond to hover */
+.recruiter-stats > div {
+    transition: transform .35s var(--tv-motion-ease), background .35s ease;
+}
+
+.recruiter-stats > div:hover {
+    transform: translateY(-4px);
+    background: rgba(255,255,255,.035);
+}
+
+.recruiter-stats strong {
+    display: inline-block;
+    transition: color .3s ease, transform .3s ease;
+}
+
+.recruiter-stats > div:hover strong {
+    color: #7DD3FC;
+    transform: translateY(-2px);
+}
+
+/* Contact cards: icon motion and stronger focus/hover response */
+.contact-card {
+    transition: transform .38s var(--tv-motion-ease), border-color .38s ease,
+                box-shadow .38s ease, background .38s ease;
+}
+
+.contact-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(56,189,248,.5);
+    box-shadow: 0 22px 50px rgba(0,0,0,.28), 0 0 24px rgba(56,189,248,.08);
+}
+
+.contact-icon {
+    transition: transform .4s var(--tv-motion-ease), box-shadow .4s ease;
+}
+
+.contact-card:hover .contact-icon {
+    transform: translateY(-4px) rotate(-7deg) scale(1.08);
+    box-shadow: 0 12px 26px rgba(56,189,248,.12);
+}
+
+/* Footer CTA: one small motion cue, not a constant distraction */
+.start .rocket {
+    transition: transform .4s var(--tv-motion-ease), box-shadow .4s ease;
+}
+
+.start:hover .rocket {
+    transform: translateY(-4px) rotate(8deg);
+    box-shadow: 0 12px 28px rgba(56,189,248,.14);
+}
+
+.start button {
+    transition: color .3s ease, letter-spacing .3s ease;
+}
+
+.start button:hover {
+    color: #7DD3FC;
+    letter-spacing: .2px;
+}
+
+/* Click feedback ripple — created only on actual user interaction */
+.primary-btn,
+.secondary-btn,
+.register-btn,
+.login-btn,
+.recruiter-btn,
+.start button,
+.premium-feature-card > a,
+.back-to-top {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.tv-ripple {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+    background: radial-gradient(circle, rgba(255,255,255,.38), rgba(255,255,255,.12) 42%, transparent 70%);
+    transform: scale(0);
+    animation: tvRippleOut .62s ease-out forwards;
+}
+
+@keyframes tvRippleOut {
+    0% { opacity: .7; transform: scale(0); }
+    100% { opacity: 0; transform: scale(1); }
+}
+
+/* Keyboard users receive the same visible interaction feedback */
+:where(a, button, input, textarea, select):focus-visible {
+    outline: 2px solid #7DD3FC;
+    outline-offset: 4px;
+}
+
+/* Responsive tuning: keep movement subtle on touch screens */
+@media (max-width: 760px) {
+    .score-card:hover,
+    .premium-feature-card:hover,
+    .contact-card:hover,
+    .process-step:hover {
+        transform: none;
+    }
+
+    .stats .stat:hover,
+    .about-highlights > div:hover,
+    .start:hover .rocket {
+        transform: none;
+    }
+
+    .process-line::after {
+        transition-duration: .8s;
+    }
+}
+
+/* Reduced-motion preference: show content immediately and remove movement */
+@media (prefers-reduced-motion: reduce) {
+    .tv-scroll-progress span {
+        box-shadow: none;
+        transition: none;
+    }
+
+    .eyebrow-dot,
+    .title-line::after {
+        animation: none !important;
+    }
+
+    .tv-ripple {
+        display: none !important;
+    }
+
+    .tv-reveal,
+    .about-highlights > div {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+    }
+
+    .process-line::after {
+        transform: scaleX(1);
+        transition: none;
+    }
+}
+
+/* =========================================
+   CURSOR PARTICLE TRAIL EFFECT
+========================================= */
+
+.tv-cursor-particle {
+    position: fixed;
+    left: 0;
+    top: 0;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: #9b8aff;
+
+    box-shadow:
+        0 0 8px rgba(155, 138, 255, 0.9),
+        0 0 16px rgba(155, 138, 255, 0.6);
+
+    pointer-events: none;
+
+    z-index: 99999;
+
+    opacity: 0;
+
+    animation: tvParticleFade 0.65s ease-out forwards;
+}
+
+@keyframes tvParticleFade {
+
+    0% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.1);
+    }
+
+}
+
+@media (max-width: 768px) {
+    .tv-cursor-particle {
+        display: none;
+    }
+}

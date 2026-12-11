@@ -1,0 +1,343 @@
+
+/* =========================================================
+   TALENT VECTOR — RESUME BUILDER PREMIUM EFFECTS
+   CSS ONLY — Existing functionality preserved
+========================================================= */
+
+.builder-container {
+    position: relative;
+    isolation: isolate;
+}
+
+.builder-container::before {
+    content: "";
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    width: 650px;
+    height: 350px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+        ellipse,
+        rgba(56, 189, 248, .09),
+        rgba(167, 139, 250, .045) 45%,
+        transparent 72%
+    );
+    filter: blur(35px);
+    pointer-events: none;
+    z-index: -1;
+    animation: resumeAmbient 9s ease-in-out infinite alternate;
+}
+
+@keyframes resumeAmbient {
+    from { opacity: .45; transform: translateX(-52%) scale(.92); }
+    to   { opacity: .9; transform: translateX(-48%) scale(1.08); }
+}
+
+/* Heading enhancement */
+
+.builder-heading {
+    position: relative;
+}
+
+.builder-heading .section-pill {
+    box-shadow: 0 0 22px rgba(56, 189, 248, .08);
+    backdrop-filter: blur(10px);
+}
+
+.builder-heading h1 {
+    animation: resumeHeadingIn .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes resumeHeadingIn {
+    from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.builder-heading h1 span {
+    background-size: 200% auto;
+    animation: resumeTextFlow 6s linear infinite;
+}
+
+@keyframes resumeTextFlow {
+    to { background-position: 200% center; }
+}
+
+/* Main cards */
+
+.resume-form-card,
+.preview-section {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    will-change: transform;
+}
+
+.resume-form-card {
+    transition:
+        border-color .35s ease,
+        box-shadow .4s ease,
+        transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+
+.resume-form-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 28px 75px rgba(0, 0, 0, .34),
+        0 0 35px rgba(56, 189, 248, .07);
+}
+
+.preview-section {
+    transition:
+        border-color .35s ease,
+        box-shadow .4s ease;
+}
+
+.preview-section:hover {
+    box-shadow: 0 24px 65px rgba(0, 0, 0, .28);
+}
+
+/* Form section interaction */
+
+.form-section {
+    transition:
+        border-color .3s ease,
+        transform .3s ease;
+}
+
+.form-section:hover {
+    border-bottom-color: rgba(56, 189, 248, .24);
+}
+
+.form-section-title {
+    transition: transform .3s ease;
+}
+
+.form-section:hover .form-section-title {
+    transform: translateX(3px);
+}
+
+.form-icon {
+    position: relative;
+    overflow: hidden;
+}
+
+.form-icon::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255,255,255,.17) 50%,
+        transparent 62%
+    );
+    transform: translateX(-100%) rotate(15deg);
+    transition: transform .65s ease;
+}
+
+.form-section:hover .form-icon::after {
+    transform: translateX(100%) rotate(15deg);
+}
+
+/* Input focus effects */
+
+.form-group input,
+.form-group textarea {
+    position: relative;
+    transition:
+        border-color .3s ease,
+        background .3s ease,
+        box-shadow .3s ease,
+        transform .3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    box-shadow:
+        0 0 0 3px rgba(56, 189, 248, .10),
+        0 0 22px rgba(56, 189, 248, .08);
+}
+
+.form-group:focus-within {
+    transform: translateY(-1px);
+}
+
+.form-group label {
+    transition: color .25s ease, transform .25s ease;
+}
+
+.form-group:focus-within label {
+    transform: translateX(2px);
+    color: #7DD3FC;
+}
+
+/* Generate button */
+
+.generate-btn {
+    isolation: isolate;
+    background-size: 200% 100%;
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background-position .5s ease;
+}
+
+.generate-btn:hover {
+    background-position: 100% center;
+    box-shadow:
+        0 15px 38px rgba(56, 130, 255, .28),
+        0 0 25px rgba(167, 139, 250, .12);
+}
+
+.generate-btn:focus-visible,
+.download-btn:focus-visible,
+.edit-btn:focus-visible {
+    outline: 2px solid #7DD3FC;
+    outline-offset: 4px;
+}
+
+/* Preview header */
+
+.preview-header h2 i {
+    animation: previewEye 3s ease-in-out infinite;
+}
+
+@keyframes previewEye {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.13); }
+}
+
+/* Empty preview */
+
+.preview-empty {
+    position: relative;
+}
+
+.preview-empty i {
+    filter: drop-shadow(0 8px 18px rgba(56, 189, 248, .2));
+}
+
+.preview-empty strong {
+    color: #38BDF8;
+}
+
+/* Resume preview entrance */
+
+.resume-preview {
+    transition:
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.resume-preview:has(.resume-paper) {
+    border-color: rgba(56, 189, 248, .35);
+    box-shadow:
+        0 14px 38px rgba(0, 0, 0, .25),
+        0 0 22px rgba(56, 189, 248, .07);
+}
+
+.resume-paper {
+    transform-origin: top center;
+    animation: resumePaperIn .65s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes resumePaperIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Download buttons */
+
+.download-area {
+    gap: 12px;
+}
+
+.download-btn,
+.edit-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.download-btn::after,
+.edit-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(255,255,255,.18),
+        transparent
+    );
+    transform: skewX(-20deg);
+}
+
+.download-btn:hover::after,
+.edit-btn:hover::after {
+    left: 140%;
+    transition: left .65s ease;
+}
+
+.download-btn:hover i {
+    animation: downloadBounce .45s ease;
+}
+
+@keyframes downloadBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+/* Responsive performance */
+
+@media (max-width: 1050px) {
+    .builder-container::before {
+        width: 90%;
+    }
+
+    .resume-form-card:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 650px) {
+    .builder-container::before {
+        width: 100%;
+        height: 220px;
+        filter: blur(25px);
+    }
+
+    .form-section:hover .form-section-title {
+        transform: none;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .builder-container::before,
+    .builder-heading h1,
+    .builder-heading h1 span,
+    .preview-header h2 i,
+    .resume-paper,
+    .download-btn:hover i {
+        animation: none !important;
+    }
+
+    .resume-form-card,
+    .preview-section,
+    .form-section,
+    .form-group,
+    .form-group input,
+    .form-group textarea {
+        transition: none !important;
+    }
+}

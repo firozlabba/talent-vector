@@ -1,0 +1,414 @@
+
+/* ==================================================
+   TALENT VECTOR — LOGIN & REGISTER PREMIUM EFFECTS
+   Phase 02 | CSS-only enhancement
+================================================== */
+
+:root {
+    --tv-cyan: #38BDF8;
+    --tv-violet: #A78BFA;
+    --tv-mint: #34D399;
+}
+
+/* PAGE ENTRANCE */
+
+.auth-container {
+    animation: tvPageReveal .8s cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes tvPageReveal {
+    from {
+        opacity: 0;
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+/* LEFT PANEL */
+
+.auth-left {
+    isolation: isolate;
+}
+
+.auth-left::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: -1;
+    pointer-events: none;
+
+    background: linear-gradient(
+        115deg,
+        transparent 40%,
+        rgba(56,189,248,.055) 50%,
+        transparent 60%
+    );
+
+    transform: translateX(-35%) rotate(12deg);
+    animation: tvAmbientSweep 12s ease-in-out infinite;
+}
+
+@keyframes tvAmbientSweep {
+    0%, 100% { transform: translateX(-35%) rotate(12deg); }
+    50% { transform: translateX(35%) rotate(12deg); }
+}
+
+/* BRAND ENTRANCE */
+
+.auth-left .brand {
+    animation: tvSlideDown .8s .1s both;
+}
+
+@keyframes tvSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ORBITAL VISUAL */
+
+.ai-visual,
+.register-page .register-visual {
+    animation: tvVisualAppear 1.2s .2s both;
+}
+
+@keyframes tvVisualAppear {
+    from {
+        opacity: 0;
+        scale: .85;
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+.visual-core,
+.register-page .orbit-core {
+    animation: tvCoreGlow 4s ease-in-out infinite;
+}
+
+@keyframes tvCoreGlow {
+    0%, 100% {
+        filter: brightness(1);
+        box-shadow: 0 0 25px rgba(56,189,248,.12);
+    }
+    50% {
+        filter: brightness(1.25);
+        box-shadow:
+            0 0 35px rgba(56,189,248,.25),
+            0 0 70px rgba(167,139,250,.12);
+    }
+}
+
+/* LEFT CONTENT STAGGER */
+
+.auth-left .left-content {
+    animation: tvContentEnter .9s .25s both;
+}
+
+.auth-left .left-content .eyebrow {
+    animation: tvContentEnter .7s .3s both;
+}
+
+.auth-left .left-content h1 {
+    animation: tvContentEnter .8s .4s both;
+}
+
+.auth-left .left-content p {
+    animation: tvContentEnter .8s .5s both;
+}
+
+.auth-left .feature-line,
+.register-page .feature-list {
+    animation: tvContentEnter .8s .6s both;
+}
+
+@keyframes tvContentEnter {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* AUTH CARD */
+
+.auth-right {
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card {
+    position: relative;
+    animation: tvCardEnter .85s cubic-bezier(.16,1,.3,1) both;
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease,
+        border-color .4s ease;
+}
+
+@keyframes tvCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(32px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.auth-card:hover {
+    box-shadow:
+        0 35px 100px rgba(0,0,0,.32),
+        0 0 35px rgba(56,189,248,.07);
+}
+
+/* CARD TOP */
+
+.auth-card .card-top {
+    animation: tvContentEnter .6s .2s both;
+}
+
+/* LOGIN HEADING */
+
+.auth-card .auth-heading {
+    animation: tvContentEnter .7s .3s both;
+}
+
+.auth-card .auth-icon {
+    transition: transform .4s ease, box-shadow .4s ease;
+}
+
+.auth-card .auth-icon:hover {
+    transform: rotate(12deg) scale(1.08);
+    box-shadow: 0 0 25px rgba(56,189,248,.18);
+}
+
+/* LOGIN FORM STAGGER */
+
+.auth-container:not(.register-page) .auth-card form > .form-group:nth-child(1) {
+    animation: tvContentEnter .6s .4s both;
+}
+
+.auth-container:not(.register-page) .auth-card form > .form-group:nth-child(2) {
+    animation: tvContentEnter .6s .5s both;
+}
+
+.auth-container:not(.register-page) .auth-card form > .forgot {
+    animation: tvContentEnter .6s .55s both;
+}
+
+.auth-container:not(.register-page) .auth-card form > .login-button {
+    animation: tvContentEnter .6s .65s both;
+}
+
+/* REGISTER FORM STAGGER */
+
+.register-page .auth-card form > label:nth-of-type(1),
+.register-page .auth-card form > input:nth-of-type(1) {
+    animation: tvContentEnter .6s .35s both;
+}
+
+.register-page .auth-card form > label:nth-of-type(2),
+.register-page .auth-card form > input:nth-of-type(2) {
+    animation: tvContentEnter .6s .42s both;
+}
+
+.register-page .auth-card form > label:nth-of-type(3),
+.register-page .auth-card form > .field-wrap:nth-of-type(1) {
+    animation: tvContentEnter .6s .49s both;
+}
+
+.register-page .auth-card form > .strength-track,
+.register-page .auth-card form > .strength-text {
+    animation: tvContentEnter .6s .55s both;
+}
+
+.register-page .auth-card form > label:nth-of-type(4),
+.register-page .auth-card form > .field-wrap:nth-of-type(2) {
+    animation: tvContentEnter .6s .62s both;
+}
+
+/* INPUT INTERACTIONS */
+
+.auth-card input,
+.register-page .auth-card input {
+    transition:
+        background .25s ease,
+        color .25s ease;
+}
+
+.auth-card .input-wrap,
+.register-page .field-wrap {
+    transition:
+        border-color .3s ease,
+        box-shadow .3s ease,
+        transform .3s ease;
+}
+
+.auth-card .input-wrap:focus-within,
+.register-page .field-wrap:focus-within {
+    transform: translateY(-2px);
+    box-shadow:
+        0 0 0 4px rgba(56,189,248,.10),
+        0 8px 24px rgba(56,189,248,.07);
+}
+
+.auth-card .input-icon {
+    transition: transform .3s ease;
+}
+
+.auth-card .input-wrap:focus-within .input-icon {
+    transform: scale(1.15);
+}
+
+/* PASSWORD TOGGLE */
+
+.password-toggle,
+.register-page .toggle-password {
+    transition:
+        color .25s ease,
+        transform .25s ease;
+}
+
+.password-toggle:hover,
+.register-page .toggle-password:hover {
+    transform: scale(1.08);
+}
+
+/* BUTTON INTERACTIONS */
+
+.auth-card .login-button,
+.register-page .auth-card form button[type="submit"] {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        filter .3s ease;
+}
+
+.auth-card .login-button:hover,
+.register-page .auth-card form button[type="submit"]:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 28px rgba(56,189,248,.20);
+}
+
+.auth-card .login-button:active,
+.register-page .auth-card form button[type="submit"]:active {
+    transform: scale(.98);
+}
+
+/* BUTTON LIGHT SWEEP */
+
+.auth-card .login-button::after,
+.register-page .auth-card form button[type="submit"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(255,255,255,.22),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left .7s ease;
+    pointer-events: none;
+}
+
+.auth-card .login-button:hover::after,
+.register-page .auth-card form button[type="submit"]:hover::after {
+    left: 150%;
+}
+
+/* PASSWORD STRENGTH */
+
+.register-page .strength-track {
+    overflow: hidden;
+}
+
+.register-page .strength-fill {
+    transition:
+        width .4s cubic-bezier(.2,.8,.2,1),
+        background .3s ease;
+}
+
+/* LINKS */
+
+.auth-card a {
+    transition:
+        color .25s ease,
+        transform .25s ease;
+}
+
+.auth-card .account-text a:hover {
+    text-shadow: 0 0 15px rgba(56,189,248,.25);
+}
+
+/* FORM FEEDBACK */
+
+.auth-card .form-message,
+.register-page .form-message {
+    animation: tvMessageIn .35s ease both;
+}
+
+@keyframes tvMessageIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* FOOTER */
+
+.auth-card .card-footer,
+.register-page .card-bottom {
+    animation: tvContentEnter .7s .75s both;
+}
+
+/* MOBILE OPTIMIZATION */
+
+@media (max-width: 800px) {
+    .auth-card:hover {
+        transform: none;
+    }
+
+    .auth-left::after {
+        animation-duration: 18s;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-container *,
+    .auth-container *::before,
+    .auth-container *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

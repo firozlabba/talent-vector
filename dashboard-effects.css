@@ -1,0 +1,622 @@
+
+/* =====================================================
+   TALENT VECTOR — DASHBOARD PREMIUM ANIMATION SYSTEM
+   PHASE 03
+   Existing functionality remains untouched.
+===================================================== */
+
+:root {
+    --dash-glow: rgba(56, 189, 248, .20);
+    --dash-purple: rgba(167, 139, 250, .18);
+}
+
+/* =========================================
+   1. PAGE ENTRANCE
+========================================= */
+
+body {
+    animation: dashboardPageEnter .7s ease both;
+}
+
+@keyframes dashboardPageEnter {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.topbar {
+    animation: dashboardTopbarEnter .7s ease both;
+}
+
+@keyframes dashboardTopbarEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   2. AMBIENT BACKGROUND
+========================================= */
+
+.ambient-glow {
+    animation: dashboardAmbient 9s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.glow-two {
+    animation-delay: -4s;
+}
+
+@keyframes dashboardAmbient {
+    from {
+        transform: translate3d(-12px, -10px, 0) scale(.95);
+        opacity: .65;
+    }
+    to {
+        transform: translate3d(18px, 18px, 0) scale(1.08);
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   3. WELCOME HERO
+========================================= */
+
+.welcome-content {
+    animation: dashboardContentEnter .9s .1s both;
+}
+
+.eyebrow {
+    animation: dashboardContentEnter .7s .2s both;
+}
+
+.welcome h1 {
+    animation: dashboardContentEnter .8s .3s both;
+}
+
+.welcome-description {
+    animation: dashboardContentEnter .8s .4s both;
+}
+
+.hero-meta {
+    animation: dashboardContentEnter .8s .5s both;
+}
+
+@keyframes dashboardContentEnter {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HERO GRADIENT TEXT */
+
+.welcome h1 span {
+    background-size: 200% auto;
+    animation: dashboardTextGlow 6s ease-in-out infinite;
+}
+
+@keyframes dashboardTextGlow {
+    0%, 100% {
+        background-position: 0% center;
+    }
+    50% {
+        background-position: 100% center;
+    }
+}
+
+/* =========================================
+   4. HERO ORBIT SYSTEM
+========================================= */
+
+.hero-visual {
+    animation: dashboardVisualEnter 1s .2s both;
+}
+
+@keyframes dashboardVisualEnter {
+    from {
+        opacity: 0;
+        transform: scale(.8) rotate(-12deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+.hero-core {
+    animation: dashboardCorePulse 4s ease-in-out infinite;
+}
+
+@keyframes dashboardCorePulse {
+    0%, 100% {
+        box-shadow:
+            0 0 35px rgba(56,189,248,.14),
+            inset 0 0 25px rgba(56,189,248,.08);
+    }
+    50% {
+        box-shadow:
+            0 0 55px rgba(56,189,248,.32),
+            0 0 90px rgba(167,139,250,.13),
+            inset 0 0 35px rgba(56,189,248,.15);
+    }
+}
+
+.core-symbol {
+    transition: transform .4s ease;
+}
+
+.hero-visual:hover .core-symbol {
+    transform: scale(1.16) rotate(8deg);
+}
+
+.hero-orbit {
+    will-change: transform;
+}
+
+.orbit-label {
+    transition:
+        color .3s ease,
+        text-shadow .3s ease,
+        transform .3s ease;
+}
+
+.hero-visual:hover .orbit-label {
+    color: #fff;
+    text-shadow: 0 0 14px rgba(56,189,248,.7);
+}
+
+/* =========================================
+   5. WORKFLOW SECTION
+========================================= */
+
+.workflow-section {
+    animation: dashboardContentEnter .8s .25s both;
+}
+
+.workflow-step {
+    position: relative;
+    transition:
+        transform .35s ease,
+        border-color .35s ease,
+        background .35s ease,
+        box-shadow .35s ease;
+}
+
+.workflow-step:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56,189,248,.45);
+    box-shadow: 0 14px 35px rgba(0,0,0,.2);
+}
+
+.workflow-step.active {
+    box-shadow: 0 0 25px rgba(56,189,248,.08);
+}
+
+.step-number {
+    transition:
+        transform .35s ease,
+        color .35s ease,
+        background .35s ease;
+}
+
+.workflow-step:hover .step-number {
+    transform: scale(1.12) rotate(-5deg);
+    color: #fff;
+}
+
+.workflow-connector {
+    position: relative;
+    overflow: hidden;
+}
+
+.workflow-connector::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(56,189,248,.9),
+        transparent
+    );
+    transform: translateX(-100%);
+    animation: workflowLight 4s ease-in-out infinite;
+}
+
+@keyframes workflowLight {
+    0%, 25% {
+        transform: translateX(-100%);
+    }
+    75%, 100% {
+        transform: translateX(100%);
+    }
+}
+
+/* =========================================
+   6. UPLOAD CARD
+========================================= */
+
+.upload-card {
+    animation: dashboardCardEnter .9s .3s both;
+    transition:
+        border-color .35s ease,
+        box-shadow .35s ease,
+        transform .35s ease;
+}
+
+.upload-card:hover {
+    border-color: rgba(56,189,248,.32);
+    box-shadow:
+        0 24px 70px rgba(0,0,0,.24),
+        0 0 30px rgba(56,189,248,.055);
+}
+
+@keyframes dashboardCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.upload-icon {
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.upload-card:hover .upload-icon {
+    transform: translateY(-4px) rotate(-5deg);
+    box-shadow: 0 0 25px rgba(56,189,248,.16);
+}
+
+/* UPLOAD AREA */
+
+.upload-box {
+    transition:
+        border-color .3s ease,
+        background .3s ease,
+        box-shadow .3s ease,
+        transform .3s ease;
+}
+
+.upload-box:hover {
+    border-color: rgba(56,189,248,.55);
+    background-color: rgba(56,189,248,.035);
+    box-shadow: inset 0 0 30px rgba(56,189,248,.035);
+}
+
+.upload-box.dragging {
+    transform: scale(1.012);
+    border-color: #38BDF8;
+    box-shadow:
+        0 0 0 4px rgba(56,189,248,.10),
+        0 0 35px rgba(56,189,248,.16);
+}
+
+.upload-file-icon {
+    transition: transform .35s ease;
+}
+
+.upload-box:hover .upload-file-icon {
+    transform: translateY(-7px);
+}
+
+.upload-ring {
+    animation: uploadRingPulse 3s ease-in-out infinite;
+}
+
+@keyframes uploadRingPulse {
+    0%, 100% {
+        transform: scale(.94);
+        opacity: .55;
+    }
+    50% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   7. BUTTON INTERACTIONS
+========================================= */
+
+.browse-btn,
+.analyze-btn,
+.logout-btn,
+.remove-btn {
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        filter .25s ease,
+        border-color .25s ease;
+}
+
+.browse-btn:hover,
+.analyze-btn:not(:disabled):hover {
+    transform: translateY(-3px);
+    filter: brightness(1.1);
+    box-shadow: 0 12px 28px rgba(56,189,248,.18);
+}
+
+.browse-btn:active,
+.analyze-btn:active,
+.logout-btn:active {
+    transform: scale(.97);
+}
+
+.analyze-btn:not(:disabled) .analyze-arrow {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.analyze-btn:not(:disabled):hover .analyze-arrow {
+    transform: translateX(6px);
+}
+
+.analyze-btn:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.logout-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(248,113,113,.4);
+}
+
+.remove-btn:hover {
+    transform: rotate(90deg) scale(1.12);
+}
+
+/* =========================================
+   8. FILE SELECTED FEEDBACK
+========================================= */
+
+.file-info:not(.hidden) {
+    animation: dashboardFileEnter .4s ease both;
+}
+
+@keyframes dashboardFileEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.file-icon {
+    transition: transform .3s ease;
+}
+
+.file-info:hover .file-icon {
+    transform: rotate(-6deg) scale(1.08);
+}
+
+/* =========================================
+   9. AI CAPABILITY CARD
+========================================= */
+
+.info-card {
+    animation: dashboardCardEnter .9s .4s both;
+    transition:
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.info-card:hover {
+    border-color: rgba(167,139,250,.3);
+    box-shadow: 0 20px 55px rgba(0,0,0,.2);
+}
+
+.info-item {
+    transition:
+        transform .3s ease,
+        background .3s ease,
+        border-color .3s ease;
+}
+
+.info-item:hover {
+    transform: translateX(5px);
+    background: rgba(56,189,248,.035);
+}
+
+.info-icon {
+    transition:
+        transform .3s ease,
+        color .3s ease,
+        box-shadow .3s ease;
+}
+
+.info-item:hover .info-icon {
+    transform: scale(1.1);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(56,189,248,.15);
+}
+
+/* =========================================
+   10. FUTURE FEATURE CARDS
+========================================= */
+
+.future-section {
+    animation: dashboardContentEnter .8s .35s both;
+}
+
+.future-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .4s cubic-bezier(.2,.8,.2,1),
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.future-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(56,189,248,.055),
+        transparent
+    );
+    transform: skewX(-18deg);
+    transition: left .7s ease;
+}
+
+.future-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(56,189,248,.38);
+    box-shadow: 0 22px 50px rgba(0,0,0,.24);
+}
+
+.future-card:hover::before {
+    left: 150%;
+}
+
+.future-icon {
+    transition: transform .35s ease, filter .35s ease;
+}
+
+.future-card:hover .future-icon {
+    transform: scale(1.12) rotate(-7deg);
+    filter: drop-shadow(0 0 10px rgba(56,189,248,.35));
+}
+
+.card-arrow {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.future-card:hover .card-arrow {
+    transform: translate(4px, -4px);
+}
+
+/* =========================================
+   11. AI ANALYSIS RESULTS
+========================================= */
+
+#jobMatchingResult,
+#skillGapResult,
+#learningRoadmapResult,
+#careerProfileResult {
+    animation: dashboardResultsEnter .65s ease both;
+}
+
+@keyframes dashboardResultsEnter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#jobMatchingResult > div,
+#skillGapResult > div,
+#learningRoadmapResult > div,
+#careerProfileResult > div {
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+#jobMatchingResult > div:hover,
+#skillGapResult > div:hover,
+#learningRoadmapResult > div:hover,
+#careerProfileResult > div:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56,189,248,.35);
+    box-shadow: 0 8px 24px rgba(0,0,0,.16);
+}
+
+/* =========================================
+   12. FOOTER
+========================================= */
+
+.dashboard-footer {
+    animation: dashboardContentEnter .8s .5s both;
+}
+
+.footer-star {
+    display: inline-block;
+    animation: footerStarGlow 3s ease-in-out infinite;
+}
+
+@keyframes footerStarGlow {
+    0%, 100% {
+        opacity: .65;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* =========================================
+   13. KEYBOARD ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid #38BDF8;
+    outline-offset: 4px;
+}
+
+/* =========================================
+   14. MOBILE PERFORMANCE
+========================================= */
+
+@media (max-width: 768px) {
+    .workflow-step:hover,
+    .future-card:hover,
+    .upload-card:hover {
+        transform: none;
+    }
+
+    .ambient-glow {
+        animation-duration: 14s;
+    }
+}
+
+/* =========================================
+   15. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard *,
+    .dashboard *::before,
+    .dashboard *::after,
+    .topbar,
+    .ambient-glow {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

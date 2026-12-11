@@ -1,0 +1,514 @@
+
+/* =========================================================
+   TALENT VECTOR — ADMIN CONSOLE
+   PREMIUM MOTION UPGRADE
+   CSS ONLY — NO FUNCTIONALITY CHANGES
+========================================================= */
+
+:root {
+    --admin-glow: rgba(56, 189, 248, .16);
+}
+
+/* Smooth section transitions */
+
+.admin-section.active {
+    animation: adminSectionEnter .55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes adminSectionEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+/* Sidebar brand */
+
+.brand-icon {
+    position: relative;
+    overflow: hidden;
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.brand:hover .brand-icon {
+    transform: rotate(-7deg) scale(1.07);
+    box-shadow: 0 0 28px rgba(56,189,248,.35);
+}
+
+.brand-icon::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(
+        110deg,
+        transparent 40%,
+        rgba(255,255,255,.35) 50%,
+        transparent 60%
+    );
+    transform: translateX(-100%);
+    transition: transform .7s ease;
+}
+
+.brand:hover .brand-icon::after {
+    transform: translateX(100%);
+}
+
+/* Navigation */
+
+.nav-item {
+    overflow: hidden;
+    transition:
+        background .3s ease,
+        border-color .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease;
+}
+
+.nav-item:hover {
+    transform: translateX(4px);
+    background: rgba(56,189,248,.07);
+    border-color: rgba(56,189,248,.17);
+}
+
+.nav-item.active {
+    box-shadow: inset 3px 0 0 #38BDF8,
+                0 5px 22px rgba(56,189,248,.07);
+}
+
+.nav-icon {
+    display: inline-flex;
+    transition: transform .3s ease, color .3s ease;
+}
+
+.nav-item:hover .nav-icon {
+    transform: scale(1.17);
+    color: #7DD3FC;
+}
+
+/* Topbar */
+
+.topbar {
+    transition: background .3s ease, border-color .3s ease;
+}
+
+.live-indicator {
+    transition: box-shadow .3s ease, border-color .3s ease;
+}
+
+.live-indicator:hover {
+    border-color: rgba(52,211,153,.35);
+    box-shadow: 0 0 20px rgba(52,211,153,.09);
+}
+
+.live-indicator span,
+.online-dot {
+    animation: adminLivePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes adminLivePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(52,211,153,.3);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(52,211,153,0);
+    }
+}
+
+/* Page heading */
+
+.page-heading h1 {
+    animation: adminHeadingEnter .65s ease both;
+}
+
+.page-heading > div > p:not(.eyebrow) {
+    animation: adminHeadingEnter .75s .08s ease both;
+}
+
+@keyframes adminHeadingEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.eyebrow {
+    transition: letter-spacing .3s ease, color .3s ease;
+}
+
+.page-heading:hover .eyebrow {
+    letter-spacing: 2.5px;
+    color: #7DD3FC;
+}
+
+/* Statistics cards */
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .35s cubic-bezier(.2,.8,.2,1),
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.stat-card:nth-child(1) { animation: adminCardEnter .55s .04s both; }
+.stat-card:nth-child(2) { animation: adminCardEnter .55s .11s both; }
+.stat-card:nth-child(3) { animation: adminCardEnter .55s .18s both; }
+.stat-card:nth-child(4) { animation: adminCardEnter .55s .25s both; }
+
+@keyframes adminCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.stat-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(56,189,248,.25);
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.22),
+        0 0 28px var(--card-glow);
+}
+
+.stat-icon {
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.stat-card:hover .stat-icon {
+    transform: rotate(-8deg) scale(1.12);
+    box-shadow: 0 0 20px var(--card-glow);
+}
+
+.stat-value {
+    transition: color .3s ease, text-shadow .3s ease;
+}
+
+.stat-card:hover .stat-value {
+    color: var(--card-color);
+    text-shadow: 0 0 22px var(--card-glow);
+}
+
+/* Panels */
+
+.panel {
+    transition:
+        transform .35s ease,
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.panel:hover {
+    border-color: rgba(56,189,248,.2);
+    box-shadow: 0 18px 48px rgba(0,0,0,.18);
+}
+
+.panel-heading h2 {
+    transition: color .3s ease;
+}
+
+.panel:hover .panel-heading h2 {
+    color: #7DD3FC;
+}
+
+/* Activity items */
+
+.activity-item {
+    transition:
+        background .3s ease,
+        transform .3s ease,
+        border-color .3s ease;
+}
+
+.activity-item:hover {
+    background: rgba(56,189,248,.045);
+    transform: translateX(5px);
+}
+
+.activity-symbol {
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.activity-item:hover .activity-symbol {
+    transform: scale(1.1) rotate(-5deg);
+    box-shadow: 0 0 18px rgba(56,189,248,.13);
+}
+
+/* Platform health bars */
+
+.health-track {
+    overflow: hidden;
+}
+
+.health-track > span {
+    position: relative;
+    transition: width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.health-track > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.24),
+        transparent
+    );
+    animation: healthShimmer 3s ease-in-out infinite;
+}
+
+@keyframes healthShimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+/* Quick action cards */
+
+.quick-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .35s cubic-bezier(.2,.8,.2,1),
+        border-color .35s ease,
+        box-shadow .35s ease;
+}
+
+.quick-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56,189,248,.28);
+    box-shadow: 0 18px 38px rgba(0,0,0,.2);
+}
+
+.quick-icon {
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.quick-card:hover .quick-icon {
+    transform: scale(1.1) rotate(-6deg);
+    box-shadow: 0 0 22px rgba(56,189,248,.14);
+}
+
+.quick-arrow {
+    transition: transform .3s ease;
+}
+
+.quick-card:hover .quick-arrow {
+    transform: translate(4px,-4px);
+}
+
+/* Mini statistics */
+
+.mini-stat {
+    transition: transform .3s ease, border-color .3s ease;
+}
+
+.mini-stat:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56,189,248,.25);
+}
+
+/* Tables */
+
+.table-panel {
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+table tbody tr {
+    transition: background .25s ease;
+}
+
+table tbody tr:hover {
+    background: rgba(56,189,248,.045);
+}
+
+.user-cell-avatar {
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+table tbody tr:hover .user-cell-avatar {
+    transform: scale(1.08);
+    box-shadow: 0 0 15px rgba(56,189,248,.16);
+}
+
+.table-action {
+    transition:
+        transform .25s ease,
+        background .25s ease,
+        box-shadow .25s ease;
+}
+
+.table-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,.2);
+}
+
+/* Search and filters */
+
+.search-box {
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.search-box:focus-within {
+    border-color: rgba(56,189,248,.5);
+    box-shadow: 0 0 0 3px rgba(56,189,248,.08);
+}
+
+.filter-select {
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.filter-select:hover {
+    border-color: rgba(56,189,248,.35);
+}
+
+/* Buttons */
+
+.outline-btn,
+.primary-btn,
+.danger-btn,
+.text-btn,
+.page-btn {
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+}
+
+.outline-btn:hover,
+.primary-btn:hover,
+.danger-btn:hover {
+    transform: translateY(-2px);
+}
+
+.page-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(56,189,248,.1);
+}
+
+/* Settings */
+
+.setting-row {
+    transition: background .3s ease, border-color .3s ease;
+}
+
+.setting-row:hover {
+    background: rgba(56,189,248,.025);
+}
+
+.setting-row input:focus,
+.setting-row textarea:focus,
+.setting-row select:focus {
+    box-shadow: 0 0 0 3px rgba(56,189,248,.08);
+}
+
+/* Modals */
+
+.modal-backdrop.open {
+    animation: adminBackdropIn .25s ease both;
+}
+
+@keyframes adminBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-card {
+    animation: adminModalIn .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes adminModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Toast messages */
+
+.toast {
+    animation: adminToastIn .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes adminToastIn {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Loading state */
+
+.loading-state::after {
+    animation: adminLoadingPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes adminLoadingPulse {
+    0%, 100% { opacity: .25; }
+    50% { opacity: 1; }
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .stat-card:hover,
+    .quick-card:hover,
+    .panel:hover {
+        transform: none;
+    }
+
+    .nav-item:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .stat-card:hover {
+        box-shadow: none;
+    }
+
+    .activity-item:hover {
+        transform: none;
+    }
+
+    .table-action:hover {
+        transform: none;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-section.active,
+    .page-heading h1,
+    .page-heading > div > p:not(.eyebrow),
+    .stat-card,
+    .modal-backdrop.open,
+    .modal-card,
+    .toast {
+        animation: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}

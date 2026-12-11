@@ -350,7 +350,11 @@ document.addEventListener("DOMContentLoaded", function () {
         ".recruiter-visual",
         ".recruiter-content",
         ".contact-heading",
-        ".contact-card"
+        ".contact-card",
+        ".stat",
+        ".quote",
+        ".footer-logo",
+        ".start"
     ];
 
     const revealElements = document.querySelectorAll(
@@ -613,10 +617,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-/* =========================================
-   TALENT VECTOR — ADVANCED INTERACTIONS
-   Append at the bottom of script.js
-========================================= */
+/* =========================================================
+   TALENT VECTOR — LIGHTWEIGHT HOMEPAGE INTERACTIONS
+   No cursor trail, no magnetic movement, no repeated card transforms.
+========================================================= */
 
 (() => {
     "use strict";
@@ -625,151 +629,98 @@ document.addEventListener("DOMContentLoaded", function () {
         "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const finePointer = window.matchMedia(
-        "(hover: hover) and (pointer: fine)"
-    ).matches;
+    /* 1. Thin scroll progress indicator */
+    const progressTrack = document.createElement("div");
+    progressTrack.className = "tv-scroll-progress";
+    progressTrack.setAttribute("aria-hidden", "true");
 
-    if (reduceMotion) return;
+    const progressFill = document.createElement("span");
+    progressTrack.appendChild(progressFill);
+    document.body.prepend(progressTrack);
 
-    /* 1. CURSOR PARTICLE TRAIL */
+    let progressFramePending = false;
 
-    if (finePointer) {
-        let lastParticleTime = 0;
-        let particleCount = 0;
+    function updatePageProgress() {
+        const scrollableHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
 
-        document.addEventListener("pointermove", (event) => {
-            const now = performance.now();
+        const progress = scrollableHeight > 0
+            ? Math.min(window.scrollY / scrollableHeight, 1)
+            : 0;
 
-            if (now - lastParticleTime < 45) return;
-            if (particleCount >= 14) return;
-
-            lastParticleTime = now;
-
-            const particle = document.createElement("span");
-            particle.className = "tv-cursor-particle";
-
-            particle.style.left = `${event.clientX}px`;
-            particle.style.top = `${event.clientY}px`;
-
-            document.body.appendChild(particle);
-            particleCount++;
-
-            particle.addEventListener("animationend", () => {
-                particle.remove();
-                particleCount--;
-            }, { once: true });
-        }, { passive: true });
+        progressFill.style.transform = `scaleX(${progress})`;
+        progressFramePending = false;
     }
 
-    /* 2. MAGNETIC BUTTONS */
+    window.addEventListener("scroll", () => {
+        if (progressFramePending) return;
+        progressFramePending = true;
+        window.requestAnimationFrame(updatePageProgress);
+    }, { passive: true });
 
-    if (finePointer) {
-        const magneticButtons = document.querySelectorAll(
-            ".nav-buttons button, " +
-            ".hero-content button, " +
-            ".start button, " +
-            ".contact-card button"
-        );
+    window.addEventListener("resize", updatePageProgress, { passive: true });
+    updatePageProgress();
 
-        magneticButtons.forEach((button) => {
-            button.addEventListener("pointermove", (event) => {
-                const rect = button.getBoundingClientRect();
+    /* 2. Animate the How It Works timeline once it enters view */
+    const processWrapper = document.querySelector(".process-wrapper");
 
-                const x = event.clientX - rect.left - rect.width / 2;
-                const y = event.clientY - rect.top - rect.height / 2;
+    if (processWrapper) {
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+            processWrapper.classList.add("tv-process-active");
+        } else {
+            const processObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("tv-process-active");
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.25 });
 
-                button.style.transform =
-                    `translate(${x * 0.10}px, ${y * 0.14}px)`;
-            });
-
-            button.addEventListener("pointerleave", () => {
-                button.style.transform = "";
-            });
-        });
-    }
-
-    /* 3. 3D FEATURE CARD INTERACTION */
-
-    if (finePointer) {
-        const cards = document.querySelectorAll(
-            ".premium-feature-card, " +
-            ".about-box, " +
-            ".recruiter-card, " +
-            ".contact-card"
-        );
-
-        cards.forEach((card) => {
-            card.addEventListener("pointermove", (event) => {
-                const rect = card.getBoundingClientRect();
-
-                const x = (event.clientX - rect.left) / rect.width;
-                const y = (event.clientY - rect.top) / rect.height;
-
-                const rotateY = (x - 0.5) * 9;
-                const rotateX = (0.5 - y) * 9;
-
-                card.style.transform =
-                    `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-            });
-
-            card.addEventListener("pointerleave", () => {
-                card.style.transform = "";
-            });
-        });
-    }
-
-    /* 4. EXTRA SCROLL REVEAL */
-
-    const revealTargets = document.querySelectorAll(
-        ".premium-heading, " +
-        ".section-heading, " +
-        ".about-content, " +
-        ".about-visual, " +
-        ".premium-feature-card, " +
-        ".process-step, " +
-        ".recruiter-visual, " +
-        ".recruiter-content, " +
-        ".contact-card, " +
-        ".quote, " +
-        ".footer-logo, " +
-        ".start"
-    );
-
-    const revealObserver = new IntersectionObserver(
-        (entries, observer) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-
-                entry.target.classList.add("tv-extra-visible");
-                observer.unobserve(entry.target);
-            });
-        },
-        {
-            threshold: 0.12,
-            rootMargin: "0px 0px -35px 0px"
+            processObserver.observe(processWrapper);
         }
-    );
+    }
 
-    revealTargets.forEach((element) => {
-        // Avoid hiding elements already handled by the old reveal code.
-        if (
-            element.classList.contains("tv-reveal") ||
-            element.classList.contains("tv-visible")
-        ) {
-            return;
-        }
+    /* 3. Small press ripple for primary interactive controls */
+    if (!reduceMotion) {
+        const rippleSelector = [
+            ".primary-btn",
+            ".secondary-btn",
+            ".register-btn",
+            ".login-btn",
+            ".recruiter-btn",
+            ".start button",
+            ".premium-feature-card > a",
+            ".back-to-top"
+        ].join(",");
 
-        element.classList.add("tv-extra-reveal");
-        revealObserver.observe(element);
-    });
+        document.addEventListener("pointerdown", (event) => {
+            const control = event.target.closest(rippleSelector);
+            if (!control || control.matches(":disabled")) return;
 
-    /* 5. CLEAN UP WHEN TAB IS HIDDEN */
+            const rect = control.getBoundingClientRect();
+            const diameter = Math.max(rect.width, rect.height) * 2.2;
+            const ripple = document.createElement("span");
 
+            ripple.className = "tv-ripple";
+            ripple.style.width = `${diameter}px`;
+            ripple.style.height = `${diameter}px`;
+            ripple.style.left = `${event.clientX - rect.left - diameter / 2}px`;
+            ripple.style.top = `${event.clientY - rect.top - diameter / 2}px`;
+
+            control.appendChild(ripple);
+            ripple.addEventListener("animationend", () => ripple.remove(), {
+                once: true
+            });
+        }, { capture: true });
+    }
+
+    /* 4. Clear temporary animation elements when the tab is hidden */
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
-            document.querySelectorAll(".tv-cursor-particle")
-                .forEach((particle) => particle.remove());
+            document.querySelectorAll(".tv-ripple").forEach((ripple) => {
+                ripple.remove();
+            });
         }
     });
-
 })();
+
