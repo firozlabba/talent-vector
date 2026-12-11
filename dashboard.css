@@ -1,8 +1,11 @@
-
 /* =========================================================
    TALENT VECTOR — MIDNIGHT AI
    Premium AI / SaaS Dashboard Theme
    ========================================================= */
+
+/* PROFESSIONAL FONTS */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 /* COLOUR SYSTEM */
 
@@ -29,7 +32,7 @@
     --primary-border: rgba(56, 189, 248, 0.28);
 
     --font-main: 'DM Sans', sans-serif;
-    --font-heading: 'Space Grotesk', sans-serif;
+    --font-heading: 'Manrope', sans-serif;
 
     --radius: 18px;
     --transition: 0.3s ease;
@@ -55,6 +58,8 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 button,
@@ -1893,5 +1898,173 @@ a:focus-visible {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* =========================================================
+   ANALYSIS RESULTS — READABILITY & COLOR CONSISTENCY
+   ========================================================= */
+
+#jobMatchingResult,
+#skillGapResult,
+#learningRoadmapResult,
+#careerProfileResult {
+    color: #E2EAF5 !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: 0.05px;
+}
+
+#jobMatchingResult p,
+#skillGapResult p,
+#learningRoadmapResult p,
+#careerProfileResult p,
+#jobMatchingResult li,
+#skillGapResult li,
+#learningRoadmapResult li,
+#careerProfileResult li {
+    color: #D5DFED !important;
+    font-size: 13px;
+    line-height: 1.85;
+    font-weight: 400;
+}
+
+#jobMatchingResult h1,
+#jobMatchingResult h2,
+#jobMatchingResult h3,
+#jobMatchingResult h4,
+#skillGapResult h1,
+#skillGapResult h2,
+#skillGapResult h3,
+#skillGapResult h4,
+#learningRoadmapResult h1,
+#learningRoadmapResult h2,
+#learningRoadmapResult h3,
+#learningRoadmapResult h4,
+#careerProfileResult h1,
+#careerProfileResult h2,
+#careerProfileResult h3,
+#careerProfileResult h4 {
+    color: #F8FAFC !important;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+#jobMatchingResult strong,
+#skillGapResult strong,
+#learningRoadmapResult strong,
+#careerProfileResult strong {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+#jobMatchingResult span,
+#skillGapResult span,
+#learningRoadmapResult span,
+#careerProfileResult span {
+    color: #7DD3FC;
+}
+
+#jobMatchingResult small,
+#skillGapResult small,
+#learningRoadmapResult small,
+#careerProfileResult small {
+    color: #AABBD0 !important;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+#jobMatchingResult > div,
+#skillGapResult > div,
+#learningRoadmapResult > div,
+#careerProfileResult > div {
+    color: #E2EAF5 !important;
+    background-color: #17263B !important;
+    border-color: rgba(148, 163, 184, 0.22);
+    transition: background 0.25s ease, border-color 0.25s ease;
+    border-radius: 10px;
+}
+
+#jobMatchingResult {
+    --result-accent: #A78BFA;
+}
+
+#skillGapResult {
+    --result-accent: #38BDF8;
+}
+
+#learningRoadmapResult > div {
+    background: #17263B !important;
+    border: 1px solid rgba(148, 163, 184, 0.20);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+}
+
+#careerProfileResult > div {
+    background: rgba(23, 38, 59, 0.85) !important;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 9px;
+}
+
+#jobMatchingResult a,
+#skillGapResult a,
+#learningRoadmapResult a,
+#careerProfileResult a {
+    color: #7DD3FC !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#jobMatchingResult a:hover,
+#skillGapResult a:hover,
+#learningRoadmapResult a:hover,
+#careerProfileResult a:hover {
+    color: #FFFFFF !important;
+    text-decoration: underline;
+}
+
+#jobMatchingResult::-webkit-scrollbar,
+#skillGapResult::-webkit-scrollbar,
+#learningRoadmapResult::-webkit-scrollbar,
+#careerProfileResult::-webkit-scrollbar {
+    width: 5px;
+}
+
+#jobMatchingResult::-webkit-scrollbar-thumb,
+#skillGapResult::-webkit-scrollbar-thumb,
+#learningRoadmapResult::-webkit-scrollbar-thumb,
+#careerProfileResult::-webkit-scrollbar-thumb {
+    background: #38BDF8;
+    border-radius: 10px;
+}
+
+#jobMatchingResult ::selection,
+#skillGapResult ::selection,
+#learningRoadmapResult ::selection,
+#careerProfileResult ::selection {
+    background: #38BDF8;
+    color: #07111F;
+}
+
+/* MOBILE RESULT READABILITY */
+
+@media (max-width: 650px) {
+    #jobMatchingResult,
+    #skillGapResult,
+    #learningRoadmapResult,
+    #careerProfileResult {
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    #jobMatchingResult p,
+    #skillGapResult p,
+    #learningRoadmapResult p,
+    #careerProfileResult p {
+        font-size: 12px;
     }
 }
