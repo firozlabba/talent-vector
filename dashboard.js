@@ -595,14 +595,15 @@ fetch(
                                 ">
                                     <strong style="
                                         font-size:12px;
-                                        color:#292b50;
+                                        color:#F8FAFC;
                                     ">
                                         ${details.role}
                                     </strong>
 
                                     <span style="
-                                        background:#eee7ff;
-                                        color:#7545d9;
+                                        background:rgba(56,189,248,0.15);
+                                        color:#7DD3FC;
+                                        border:1px solid rgba(56,189,248,0.3);
                                         padding:5px 9px;
                                         border-radius:20px;
                                         font-size:9px;
@@ -618,64 +619,49 @@ fetch(
                                 <div style="
                                     margin-top:8px;
                                     height:6px;
-                                    background:#eeeeee;
+                                    background:#263B53;
                                     border-radius:10px;
                                     overflow:hidden;
                                 ">
                                     <div style="
                                         width:${details.percentage}%;
                                         height:100%;
-                                        background:linear-gradient(90deg,#7036ff,#a337ef);
+                                        background:linear-gradient(90deg,#0284C7,#38BDF8);
                                         border-radius:10px;
                                     "></div>
                                 </div>
 
-                                <div style="margin-top:10px;">
-                                    <strong style="
-                                        display:block;
-                                        font-size:9px;
-                                        color:#25834a;
-                                        margin-bottom:4px;
-                                    ">
-                                        ✓ Matched Skills
-                                    </strong>
-                                    ${matchedHTML}
-                                </div>
-
-                                <div style="margin-top:8px;">
-                                    <strong style="
-                                        display:block;
-                                        font-size:9px;
-                                        color:#d33;
-                                        margin-bottom:4px;
-                                    ">
-                                        ! Missing Skills
-                                    </strong>
-                                    ${missingHTML}
-                                </div>
-
                                 <div style="
-                                    margin-top:10px;
-                                    background:#f8f6ff;
-                                    padding:8px;
-                                    border-radius:8px;
-                                ">
-                                    <strong style="
-                                        font-size:9px;
-                                        color:#7545d9;
-                                    ">
-                                        💡 Why this job?
-                                    </strong>
+    margin-top:12px;
+    background:linear-gradient(
+        135deg,
+        rgba(17,28,46,0.95),
+        rgba(23,38,59,0.95)
+    );
+    border:1px solid rgba(56,189,248,0.25);
+    padding:12px;
+    border-radius:10px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+">
+    <strong style="
+        display:block;
+        font-size:10px;
+        color:#7DD3FC;
+        font-weight:700;
+        margin-bottom:6px;
+    ">
+        💡 Why this job?
+    </strong>
 
-                                    <p style="
-                                        margin-top:4px;
-                                        font-size:9px;
-                                        color:#777;
-                                        line-height:1.5;
-                                    ">
-                                        ${reasonText}
-                                    </p>
-                                </div>
+    <p style="
+        margin:0;
+        font-size:10px;
+        color:#CBD5E1;
+        line-height:1.7;
+    ">
+        ${reasonText}
+    </p>
+</div>
                             </div>
                         `;
                     }).join("");
